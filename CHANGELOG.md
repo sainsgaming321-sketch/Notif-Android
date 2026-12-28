@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 1.2.4 — 28 Desember 2026
+
+- Pengulangan suara sekarang berhenti sendiri kalau chat WhatsApp
+  Business-nya dibuka dan notifikasinya hilang, tanpa harus menekan
+  Terima. Pesanan itu ditandai diterima dan pop-up-nya ikut hilang.
+  Pesanan lain yang notifikasinya masih ada tetap diulang.
+
 ## 1.2.3 — 28 Desember 2026
 
 - Kata kunci bawaan ditambah sapaan dan menu: kak, mbak, mas, lele.
