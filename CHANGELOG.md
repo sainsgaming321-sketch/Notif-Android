@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## 1.2.6 — 28 Desember 2026
+
+- Suara pembuka pilihan sendiri: pilih berkas audio dari HP (misalnya
+  nada TikTok yang sudah diunduh), suara itu diputar dulu baru isi chat
+  dibacakan, termasuk pada pengulangan. Bisa dihapus untuk kembali ke
+  bunyi bel.
+
 ## 1.2.5 — 28 Desember 2026
 
 - Kunci tanda tangan tetap sekarang disimpan di repo
