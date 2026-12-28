@@ -38,7 +38,7 @@ HP tidak dipegang.
 3. Aplikasi menampilkan notifikasi pop-up prioritas tinggi yang meluncur
    dari atas layar dan tampil di layar kunci, walaupun aplikasi sedang
    tertutup. Di notifikasinya ada tombol **Terima**.
-4. Ada bunyi bel pendek, lalu pesanan dibacakan lewat jalur alarm supaya
+4. Ada suara pembuka ciri khas aplikasi, lalu pesanan dibacakan lewat jalur alarm supaya
    lebih keras: *"Pesanan baru dari [nama]. [isi chat]"*.
 5. Suara diulang tiap 10 detik (bisa diubah) sampai tombol **Terima**
    ditekan, baik di notifikasi pop-up maupun di aplikasi.
@@ -105,7 +105,7 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
    mematikan suara pengulangan saat layar mati.
 5. Naikkan **volume alarm**, karena suara pesanan keluar lewat jalur alarm
    supaya tetap keras walaupun volume media kecil.
-6. Tekan **Coba pesanan**. Notifikasi pop-up harus muncul, terdengar bel
+6. Tekan **Coba pesanan**. Notifikasi pop-up harus muncul, terdengar suara pembuka
    lalu suara *"Pesanan baru dari Uji coba. Dua nasi goreng, satu es teh"*
    dan berulang. Tekan **Terima** di notifikasi atau di aplikasi untuk
    menghentikannya.
@@ -122,8 +122,7 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 | Nada suara | `100%` | Rendah 50% sampai tinggi 150%. |
 | Kecepatan bicara | `100%` | Lambat 70% sampai cepat 150%. |
 | Suara keras lewat jalur alarm | Nyala | Bacaan keluar lewat volume alarm dengan volume maksimal. Matikan untuk memakai volume media biasa. |
-| Suara pembuka bawaan | Nyala | Empat nada ceria ciri khas aplikasi sebelum pesanan dibacakan, termasuk pada pengulangan. |
-| Suara pembuka | Belum ada | Berkas audio pilihan sendiri (misalnya nada TikTok yang sudah diunduh) diputar dulu, baru isi chat dibacakan. Menggantikan suara bawaan selama berkasnya ada; bisa dihapus untuk kembali ke suara bawaan. |
+| Suara pembuka bawaan | Nyala | Suara ciri khas aplikasi diputar dulu sebelum pesanan dibacakan, termasuk pada pengulangan. |
 
 Setelah mengubah, tekan **Simpan pengaturan**.
 

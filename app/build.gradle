@@ -18,8 +18,8 @@ android {
         applicationId "com.rannskyy.pesanan"
         minSdk 26
         targetSdk 34
-        versionCode 10
-        versionName "1.2.7"
+        versionCode 11
+        versionName "1.2.8"
     }
 
     // Kunci tanda tangan tetap disimpan di repo (app/debug.keystore)

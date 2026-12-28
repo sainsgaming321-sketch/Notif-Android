@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 1.2.8 — 29 Desember 2026
+
+- Suara pembuka ciri khas aplikasi kini bawaan langsung dari aplikasi,
+  diputar dulu baru isi chat dibacakan. Fitur pilih berkas suara
+  sendiri dihapus.
+
 ## 1.2.7 — 28 Desember 2026
 
 - Suara pembuka bawaan ciri khas aplikasi: empat nada ceria naik
