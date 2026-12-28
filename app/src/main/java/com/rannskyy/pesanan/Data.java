@@ -26,13 +26,17 @@ class Data {
      * "pesan", biasanya "mau", "ada", atau langsung nama menunya.
      */
     static final String KATA_BAWAAN =
+            "mau,pesan,order,beli,ada,bun,kak,mbak,mas,ayam,penyet,tahu,"
+            + "tempe,ikan,lele,nasi,uduk,berapa,harga,antar,kirim,ambil,sambal";
+
+    private static final String KATA_BAWAAN_122 =
             "mau,pesan,order,beli,ada,bun,ayam,penyet,tahu,tempe,ikan,"
             + "nasi,uduk,berapa,harga,antar,kirim,ambil,sambal";
 
-    /** Kata kunci tersimpan; bawaan lama "pesan,order" diganti yang baru. */
+    /** Kata kunci tersimpan; bawaan versi lama diganti yang baru. */
     static String kataKunci(Context c) {
         String kata = prefs(c).getString("kata", KATA_BAWAAN);
-        if ("pesan,order".equals(kata)) {
+        if ("pesan,order".equals(kata) || KATA_BAWAAN_122.equals(kata)) {
             prefs(c).edit().putString("kata", KATA_BAWAAN).apply();
             return KATA_BAWAAN;
         }

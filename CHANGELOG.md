@@ -1,5 +1,14 @@
 # Catatan perubahan
 
+## 1.2.3 — 28 Desember 2026
+
+- Kata kunci bawaan ditambah sapaan dan menu: kak, mbak, mas, lele.
+  Bawaan versi 1.2.2 otomatis diganti; kata kunci yang sudah diubah
+  sendiri tidak disentuh.
+- Update ini juga membuktikan pemasangan menimpa: sejak 1.2.2 semua
+  APK ditandatangani kunci tetap yang sama, jadi update bisa langsung
+  ditimpa tanpa hapus aplikasi dan tanpa bentrok paket.
+
 ## 1.2.2 — 28 Desember 2026
 
 - Kata kunci bawaan diperluas untuk jualan makanan: pelanggan tidak
