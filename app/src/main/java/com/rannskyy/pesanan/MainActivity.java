@@ -33,6 +33,9 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,6 +72,8 @@ public class MainActivity extends Activity {
     private Switch belSwitch;
     private TextToSpeech suaraTes;
     private boolean suaraTesSiap;
+    private TextView statusPembuka;
+    private static final int PILIH_PEMBUKA = 77;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -109,7 +114,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.5", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.6", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -271,6 +276,28 @@ public class MainActivity extends Activity {
         belSwitch = saklar(kartu, "Bunyi bel sebelum dibacakan",
                 Data.prefs(this).getBoolean("bel", true));
         beriMarginAtas(belSwitch, 6);
+
+        TextView labelPembuka = teks(kartu, "Suara pembuka", 14, TEKS, true);
+        beriMarginAtas(labelPembuka, 16);
+        statusPembuka = teks(kartu, "", 13, TEKS_REDUP, false);
+        beriMarginAtas(statusPembuka, 4);
+        segarkanStatusPembuka();
+        Button pilihPembuka = tombol(kartu, "Pilih suara pembuka",
+                Color.parseColor("#E3F2EA"), HIJAU, () -> {
+                    Intent pilih = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pilih.setType("audio/*");
+                    pilih.addCategory(Intent.CATEGORY_OPENABLE);
+                    startActivityForResult(pilih, PILIH_PEMBUKA);
+                });
+        beriMarginAtas(pilihPembuka, 10);
+        Button hapusPembuka = tombol(kartu, "Hapus suara pembuka",
+                Color.parseColor("#FFF3E0"), ORANYE_GELAP, () -> {
+                    //noinspection ResultOfMethodCallIgnored
+                    Data.berkasPembuka(this).delete();
+                    segarkanStatusPembuka();
+                    pesanSingkat("Suara pembuka dihapus, kembali ke bel");
+                });
+        beriMarginAtas(hapusPembuka, 10);
 
         Button simpan = tombol(kartu, "Simpan pengaturan", HIJAU, PUTIH, () -> {
             int detik = 10;
@@ -507,6 +534,36 @@ public class MainActivity extends Activity {
                 // Pilihan suara tetap "Bawaan HP".
             }
         });
+    }
+
+    private void segarkanStatusPembuka() {
+        if (statusPembuka == null) return;
+        statusPembuka.setText(Data.berkasPembuka(this).exists()
+                ? "Suara pilihanmu diputar dulu, baru isi chat dibacakan."
+                : "Belum ada. Pilih berkas audio (misalnya nada TikTok "
+                        + "yang sudah kamu unduh), nanti diputar dulu "
+                        + "sebelum isi chat dibacakan.");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode,
+                                    Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PILIH_PEMBUKA || resultCode != RESULT_OK
+                || data == null || data.getData() == null) return;
+        try (InputStream masuk = getContentResolver()
+                        .openInputStream(data.getData());
+             OutputStream keluar = new FileOutputStream(
+                     Data.berkasPembuka(this))) {
+            if (masuk == null) throw new java.io.IOException("kosong");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = masuk.read(buf)) > 0) keluar.write(buf, 0, n);
+            segarkanStatusPembuka();
+            pesanSingkat("Suara pembuka tersimpan");
+        } catch (Exception e) {
+            pesanSingkat("Gagal menyimpan suara pembuka");
+        }
     }
 
     private void cobaSuara() {

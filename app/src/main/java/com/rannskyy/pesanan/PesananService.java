@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Handler;
@@ -40,15 +41,14 @@ public class PesananService extends NotificationListenerService {
     private boolean siap;
     private PowerManager.WakeLock kunci;
     private ToneGenerator bel;
+    private MediaPlayer pembuka;
     private String namaSuaraTerpasang;
 
     private final Runnable ulang = new Runnable() {
         @Override
         public void run() {
             if (siap && suara != null && !suara.isSpeaking() && adaMenunggu()) {
-                bunyikanBel();
-                // Beri jeda sebentar supaya bel selesai sebelum dibacakan.
-                handler.postDelayed(bacakan, 550L);
+                bunyikanPembuka(bacakan);
             }
             jadwalkan();
         }
@@ -123,9 +123,59 @@ public class PesananService extends NotificationListenerService {
         handler.removeCallbacks(ulang);
         handler.removeCallbacks(bacakan);
         if (kunci != null && kunci.isHeld()) kunci.release();
+        hentikanPembuka();
         if (bel != null) bel.release();
         if (suara != null) suara.shutdown();
         super.onDestroy();
+    }
+
+    /**
+     * Putar suara pembuka pilihan pengguna (kalau ada), lalu jalankan
+     * bacaan setelahnya. Tanpa suara pembuka, bunyikan bel seperti biasa.
+     */
+    private void bunyikanPembuka(Runnable sesudah) {
+        java.io.File berkas = Data.berkasPembuka(this);
+        if (!berkas.exists() || berkas.length() == 0) {
+            bunyikanBel();
+            handler.postDelayed(sesudah, 550L);
+            return;
+        }
+        hentikanPembuka();
+        try {
+            pembuka = new MediaPlayer();
+            pembuka.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            pembuka.setDataSource(berkas.getAbsolutePath());
+            pembuka.setVolume(1.0f, 1.0f);
+            pembuka.setOnCompletionListener(mp -> {
+                hentikanPembuka();
+                sesudah.run();
+            });
+            pembuka.setOnErrorListener((mp, what, extra) -> {
+                hentikanPembuka();
+                sesudah.run();
+                return true;
+            });
+            pembuka.prepare();
+            pembuka.start();
+        } catch (Exception e) {
+            hentikanPembuka();
+            bunyikanBel();
+            handler.postDelayed(sesudah, 550L);
+        }
+    }
+
+    private void hentikanPembuka() {
+        if (pembuka != null) {
+            try {
+                pembuka.stop();
+            } catch (Exception ignored) {
+            }
+            pembuka.release();
+            pembuka = null;
+        }
     }
 
     private void bunyikanBel() {
@@ -217,8 +267,7 @@ public class PesananService extends NotificationListenerService {
         if (!Data.tambah(this, id, dari, teks, waktu, kunciNotif)) return;
         NotifikasiPesanan.tampilkan(this, id, dari, teks);
         if (siap && suara != null && !suara.isSpeaking()) {
-            bunyikanBel();
-            handler.postDelayed(() -> ucapkan(dari, teks), 550L);
+            bunyikanPembuka(() -> ucapkan(dari, teks));
         }
         jadwalkan();
         if (segarkan != null) segarkan.run();
@@ -227,6 +276,7 @@ public class PesananService extends NotificationListenerService {
     void diterima(String id) {
         Data.terima(this, id);
         NotifikasiPesanan.batalkan(this, id);
+        hentikanPembuka();
         if (suara != null) suara.stop();
         handler.removeCallbacks(ulang);
         handler.removeCallbacks(bacakan);
@@ -307,6 +357,7 @@ public class PesananService extends NotificationListenerService {
         java.util.List<String> ids = Data.terimaKunci(this, sbn.getKey());
         if (ids.isEmpty()) return;
         for (String id : ids) NotifikasiPesanan.batalkan(this, id);
+        hentikanPembuka();
         if (suara != null) suara.stop();
         handler.removeCallbacks(ulang);
         handler.removeCallbacks(bacakan);
