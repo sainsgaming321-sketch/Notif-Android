@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 1.2.1 — 28 Desember 2026
+
+- Perbaikan: notifikasi sistem WhatsApp Business seperti "Memeriksa
+  pesan baru" tidak lagi dianggap pesanan, jadi tidak muncul pop-up dan
+  tidak dibacakan. Notifikasi status/cadangan/proses juga diabaikan.
+- Kanal notifikasi "Pesanan masuk" dibuat sejak aplikasi dibuka, jadi
+  langsung muncul di pengaturan notifikasi HP.
+- Chat grup tidak diteruskan: hanya chat pribadi pelanggan yang
+  dianggap pesanan.
+
 ## 1.2 — 28 Desember 2026
 
 - Notifikasi pop-up pesanan masuk: prioritas tinggi, meluncur dari atas

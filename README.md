@@ -74,10 +74,11 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
    dikenal. Alternatif tanpa mematikan Play Protect: pasang lewat ADB
    dari komputer (`adb install app-debug.apk`), karena ADB bukan sumber
    pemasangan yang diblokir Google.
-6. Kalau versi lama sudah terpasang dan pemasangan ditolak, hapus dulu
-   aplikasi yang lama, baru pasang yang baru. Catatan pesanan lama ikut
-   terhapus, karena APK hasil build otomatis ditandatangani kunci debug
-   yang berbeda setiap build.
+6. Update bisa langsung ditimpa di atas versi lama, karena build otomatis
+   memakai kunci tanda tangan debug yang sama di setiap build. Kalau
+   pemasangan menimpa tetap ditolak (misalnya versi lama dipasang sebelum
+   kunci tetap dipakai), hapus dulu aplikasi yang lama, baru pasang yang
+   baru. Catatan pesanan lama ikut terhapus.
 
 ## Pengaturan awal di HP
 
@@ -130,6 +131,9 @@ kata itu, ganti kata kuncinya jadi yang lebih khusus, misalnya `order,checkout`.
 - HP harus menyala, online, dan WhatsApp Business harus bisa menerima chat.
 - Chat yang sedang dibuka atau dibisukan (*mute*) bisa tidak memunculkan
   notifikasi, jadi tidak terbaca.
+- Chat grup tidak diteruskan; hanya chat pribadi yang dianggap pesanan.
+- Notifikasi sistem WhatsApp Business (misalnya "Memeriksa pesan baru")
+  diabaikan dan tidak dibacakan.
 - Isi chat yang sangat panjang bisa terpotong mengikuti isi notifikasi
   WhatsApp.
 - Kalau pratinjau pesan di notifikasi WhatsApp dimatikan, isi chat tidak

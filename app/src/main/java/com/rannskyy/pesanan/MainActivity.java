@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.1", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -118,6 +118,8 @@ public class MainActivity extends Activity {
         gulir.setFillViewport(true);
         gulir.addView(isi);
         setContentView(gulir);
+
+        NotifikasiPesanan.siapkan(this);
 
         // Izin menampilkan notifikasi pop-up (Android 13+).
         if (Build.VERSION.SDK_INT >= 33
