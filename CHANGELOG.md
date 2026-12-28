@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 1.2.5 — 28 Desember 2026
+
+- Kunci tanda tangan tetap sekarang disimpan di repo
+  (`app/debug.keystore.b64`), menggantikan cara cache GitHub Actions yang
+  ternyata bisa berubah antar-build dan membuat update bentrok.
+  Sekali ini aplikasi lama (1.2.4 ke bawah) harus dihapus dulu sebelum
+  memasang 1.2.5; sesudah itu update bisa ditimpa langsung.
+
 ## 1.2.4 — 28 Desember 2026
 
 - Pengulangan suara sekarang berhenti sendiri kalau chat WhatsApp
