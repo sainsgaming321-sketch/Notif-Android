@@ -7,7 +7,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,11 +22,6 @@ class Data {
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("data", Context.MODE_PRIVATE);
-    }
-
-    /** Berkas suara pembuka pilihan pengguna, diputar sebelum bacaan. */
-    static File berkasPembuka(Context c) {
-        return new File(c.getFilesDir(), "suara-pembuka");
     }
 
     /**

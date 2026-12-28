@@ -3,11 +3,7 @@ package com.rannskyy.pesanan;
 import android.app.Notification;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioManager;
-import android.media.AudioTrack;
 import android.media.MediaPlayer;
-import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,7 +38,6 @@ public class PesananService extends NotificationListenerService {
     private TextToSpeech suara;
     private boolean siap;
     private PowerManager.WakeLock kunci;
-    private ToneGenerator bel;
     private MediaPlayer pembuka;
     private String namaSuaraTerpasang;
 
@@ -76,11 +71,6 @@ public class PesananService extends NotificationListenerService {
         kunci = ((PowerManager) getSystemService(POWER_SERVICE))
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pesanan:suara");
         kunci.setReferenceCounted(false);
-        try {
-            bel = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
-        } catch (RuntimeException ignored) {
-            bel = null;
-        }
         suara = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS || suara == null) return;
             int hasil = suara.setLanguage(new Locale("id", "ID"));
@@ -126,24 +116,41 @@ public class PesananService extends NotificationListenerService {
         handler.removeCallbacks(bacakan);
         if (kunci != null && kunci.isHeld()) kunci.release();
         hentikanPembuka();
-        if (bel != null) bel.release();
         if (suara != null) suara.shutdown();
         super.onDestroy();
     }
 
     /**
-     * Putar suara pembuka pilihan pengguna (kalau ada), lalu jalankan
-     * bacaan setelahnya. Tanpa suara pembuka, bunyikan bel seperti biasa.
+     * Putar suara pembuka bawaan ciri khas aplikasi, lalu jalankan
+     * bacaan setelahnya. Audionya tersimpan di assets sebagai teks
+     * base64 dan diuraikan sekali ke penyimpanan aplikasi.
      */
     private void bunyikanPembuka(Runnable sesudah) {
-        java.io.File berkas = Data.berkasPembuka(this);
-        if (!berkas.exists() || berkas.length() == 0) {
-            bunyikanCiriKhas();
-            handler.postDelayed(sesudah, 1050L);
+        if (!Data.prefs(this).getBoolean("bel", true)) {
+            sesudah.run();
             return;
         }
         hentikanPembuka();
         try {
+            java.io.File berkas = new java.io.File(getFilesDir(),
+                    "suara-pembuka.mp3");
+            if (!berkas.exists() || berkas.length() == 0) {
+                StringBuilder teks = new StringBuilder();
+                try (java.io.BufferedReader baca = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(
+                                getAssets().open("suara_pembuka.b64")))) {
+                    String baris;
+                    while ((baris = baca.readLine()) != null) {
+                        teks.append(baris.trim());
+                    }
+                }
+                byte[] audio = android.util.Base64.decode(
+                        teks.toString(), android.util.Base64.DEFAULT);
+                try (java.io.FileOutputStream keluar =
+                             new java.io.FileOutputStream(berkas)) {
+                    keluar.write(audio);
+                }
+            }
             pembuka = new MediaPlayer();
             pembuka.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -164,8 +171,7 @@ public class PesananService extends NotificationListenerService {
             pembuka.start();
         } catch (Exception e) {
             hentikanPembuka();
-            bunyikanCiriKhas();
-            handler.postDelayed(sesudah, 1050L);
+            sesudah.run();
         }
     }
 
@@ -178,64 +184,6 @@ public class PesananService extends NotificationListenerService {
             pembuka.release();
             pembuka = null;
         }
-    }
-
-    /**
-     * Suara pembuka bawaan ciri khas aplikasi: empat nada ceria naik
-     * (mi-sol-la-mi tinggi) dibuat langsung dari kode, diputar lewat
-     * jalur alarm sebelum isi chat dibacakan.
-     */
-    private void bunyikanCiriKhas() {
-        if (!Data.prefs(this).getBoolean("bel", true)) return;
-        final double[] nada = {659.25, 783.99, 880.00, 1318.51};
-        final int laju = 44100;
-        final int perNada = laju / 5; // 200 ms per nada
-        new Thread(() -> {
-            AudioTrack trek = null;
-            try {
-                short[] sampel = new short[perNada * nada.length];
-                for (int i = 0; i < sampel.length; i++) {
-                    double f = nada[i / perNada];
-                    double t = (i % perNada) / (double) laju;
-                    double redup = 1.0 - 0.6 * (i % perNada) / (double) perNada;
-                    double nilai = Math.sin(2 * Math.PI * f * t)
-                            + 0.35 * Math.sin(4 * Math.PI * f * t);
-                    sampel[i] = (short) (nilai / 1.35 * redup * 30000);
-                }
-                trek = new AudioTrack.Builder()
-                        .setAudioAttributes(new AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ALARM)
-                                .setContentType(
-                                        AudioAttributes.CONTENT_TYPE_MUSIC)
-                                .build())
-                        .setAudioFormat(new AudioFormat.Builder()
-                                .setSampleRate(laju)
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                .build())
-                        .setBufferSizeInBytes(sampel.length * 2)
-                        .setTransferMode(AudioTrack.MODE_STATIC)
-                        .build();
-                trek.write(sampel, 0, sampel.length);
-                trek.play();
-                Thread.sleep(900);
-            } catch (Exception ignored) {
-                if (bel != null) {
-                    try {
-                        bel.startTone(ToneGenerator.TONE_PROP_BEEP, 400);
-                    } catch (RuntimeException ignored2) {
-                    }
-                }
-            } finally {
-                if (trek != null) {
-                    try {
-                        trek.stop();
-                    } catch (Exception ignored) {
-                    }
-                    trek.release();
-                }
-            }
-        }).start();
     }
 
     /**
@@ -306,7 +254,7 @@ public class PesananService extends NotificationListenerService {
     }
 
     /**
-     * Pesanan baru masuk: catat, tampilkan notifikasi pop-up, bunyikan bel,
+     * Pesanan baru masuk: catat, tampilkan notifikasi pop-up, bunyikan suara pembuka,
      * bacakan sekarang juga, lalu ulangi berkala sampai diterima.
      */
     void masuk(String id, String dari, String teks, long waktu) {
