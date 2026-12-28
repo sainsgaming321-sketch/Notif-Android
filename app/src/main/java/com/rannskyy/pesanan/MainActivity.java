@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.6", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.7", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
         kerasSwitch = saklar(kartu, "Suara keras lewat jalur alarm",
                 Data.prefs(this).getBoolean("suara_keras", true));
         beriMarginAtas(kerasSwitch, 14);
-        belSwitch = saklar(kartu, "Bunyi bel sebelum dibacakan",
+        belSwitch = saklar(kartu, "Suara pembuka bawaan sebelum dibacakan",
                 Data.prefs(this).getBoolean("bel", true));
         beriMarginAtas(belSwitch, 6);
 
