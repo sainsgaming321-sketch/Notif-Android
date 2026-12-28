@@ -7,6 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Penyimpanan sederhana di HP (SharedPreferences).
  * Isinya: pengaturan (kata kunci, jeda pengulangan) dan daftar pesanan.
@@ -59,7 +62,8 @@ class Data {
      * Tambah pesanan baru. Mengembalikan false kalau pesanan yang sama
      * sudah pernah dicatat (notifikasi yang sama bisa muncul berkali-kali).
      */
-    static boolean tambah(Context c, String id, String dari, String teks, long waktu) {
+    static boolean tambah(Context c, String id, String dari, String teks,
+                          long waktu, String kunciNotif) {
         JSONArray a = daftar(c);
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
@@ -71,6 +75,7 @@ class Data {
                     .put("dari", dari)
                     .put("teks", teks)
                     .put("waktu", waktu)
+                    .put("kunci", kunciNotif == null ? "" : kunciNotif)
                     .put("diterima", false));
         } catch (JSONException e) {
             return false;
@@ -111,6 +116,30 @@ class Data {
             }
         }
         simpan(c, a);
+    }
+
+    /**
+     * Tandai diterima semua pesanan menunggu dari notifikasi WhatsApp
+     * dengan kunci ini (notifikasinya sudah hilang, misalnya chatnya
+     * dibuka). Mengembalikan id pesanan yang ditandai.
+     */
+    static List<String> terimaKunci(Context c, String kunciNotif) {
+        List<String> ids = new ArrayList<>();
+        if (kunciNotif == null || kunciNotif.isEmpty()) return ids;
+        JSONArray a = daftar(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !o.optBoolean("diterima")
+                    && kunciNotif.equals(o.optString("kunci"))) {
+                try {
+                    o.put("diterima", true);
+                } catch (JSONException ignored) {
+                }
+                ids.add(o.optString("id"));
+            }
+        }
+        if (!ids.isEmpty()) simpan(c, a);
+        return ids;
     }
 
     /** Hapus semua pesanan yang sudah diterima. Pesanan menunggu tetap ada. */

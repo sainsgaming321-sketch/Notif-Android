@@ -209,7 +209,12 @@ public class PesananService extends NotificationListenerService {
      * bacakan sekarang juga, lalu ulangi berkala sampai diterima.
      */
     void masuk(String id, String dari, String teks, long waktu) {
-        if (!Data.tambah(this, id, dari, teks, waktu)) return;
+        masuk(id, dari, teks, waktu, null);
+    }
+
+    void masuk(String id, String dari, String teks, long waktu,
+               String kunciNotif) {
+        if (!Data.tambah(this, id, dari, teks, waktu, kunciNotif)) return;
         NotifikasiPesanan.tampilkan(this, id, dari, teks);
         if (siap && suara != null && !suara.isSpeaking()) {
             bunyikanBel();
@@ -286,7 +291,31 @@ public class PesananService extends NotificationListenerService {
         String isiTeks = teks.toString().trim();
         if (isiTeks.isEmpty() || notifikasiSistem(dari.toString(), isiTeks)) return;
         if (!cocok(isiTeks)) return;
-        masuk(dari + "|" + waktu + "|" + isiTeks, dari.toString(), isiTeks, waktu);
+        masuk(dari + "|" + waktu + "|" + isiTeks, dari.toString(), isiTeks,
+                waktu, sbn.getKey());
+    }
+
+    /**
+     * Notifikasi WhatsApp Business hilang, misalnya chatnya dibuka atau
+     * notifikasinya digeser: pesanan dari notifikasi itu dianggap sudah
+     * dilihat, jadi pengulangan suara berhenti dan tidak diulang lagi.
+     * Pesanan lain yang notifikasinya masih ada tetap diulang.
+     */
+    @Override
+    public void onNotificationRemoved(StatusBarNotification sbn) {
+        if (!PAKET_WHATSAPP_BUSINESS.equals(sbn.getPackageName())) return;
+        java.util.List<String> ids = Data.terimaKunci(this, sbn.getKey());
+        if (ids.isEmpty()) return;
+        for (String id : ids) NotifikasiPesanan.batalkan(this, id);
+        if (suara != null) suara.stop();
+        handler.removeCallbacks(ulang);
+        handler.removeCallbacks(bacakan);
+        if (adaMenunggu()) {
+            handler.postDelayed(ulang, 1000L);
+        } else {
+            jadwalkan();
+        }
+        if (segarkan != null) segarkan.run();
     }
 
     /** Nama pengirim dari notifikasi gaya percakapan, kalau ada. */

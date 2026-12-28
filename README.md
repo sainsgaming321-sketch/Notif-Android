@@ -18,8 +18,10 @@
 Notif Pesanan adalah aplikasi Android buatan sendiri yang membaca notifikasi
 WhatsApp Business di HP yang sama, lalu membacakan pesanan yang masuk memakai
 suara (TextToSpeech Bahasa Indonesia). Suaranya diulang tiap beberapa detik
-sampai pesanan ditandai **Terima** di aplikasi, jadi pesanan tidak gampang
-terlewat saat HP tidak dipegang.
+sampai pesanan ditandai **Terima** di aplikasi, atau sampai chat WhatsApp
+Business-nya dibuka dan notifikasinya hilang — setelah itu pengulangan
+berhenti dan tidak diulang lagi. Jadi pesanan tidak gampang terlewat saat
+HP tidak dipegang.
 
 - **Gratis, tanpa server.** Tidak memakai Meta API, Cloudflare, atau layanan
   berbayar apa pun. Nomor toko tetap nomor yang sama.
