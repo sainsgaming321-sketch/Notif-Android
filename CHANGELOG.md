@@ -1,5 +1,19 @@
 # Catatan perubahan
 
+## 1.2 — 28 Desember 2026
+
+- Notifikasi pop-up pesanan masuk: prioritas tinggi, meluncur dari atas
+  layar dan tampil di layar kunci walaupun aplikasi tertutup, lengkap
+  dengan isi pesanan, getar, dan tombol **Terima** langsung di
+  notifikasinya. Notifikasi tetap tampil sampai pesanan diterima.
+- Suara bacaan lebih keras: keluar lewat jalur alarm dengan volume
+  maksimal, didahului bunyi bel pendek (bisa dimatikan).
+- Pengaturan suara baru: pilihan suara Bahasa Indonesia yang tersedia
+  di HP, nada suara, kecepatan bicara, saklar suara keras jalur alarm,
+  saklar bunyi bel, dan tombol **Coba suara**.
+- Tombol **Izin notifikasi pop-up** di kartu izin, dan aplikasi meminta
+  izin menampilkan notifikasi saat pertama dibuka (Android 13+).
+
 ## 1.1 — 28 Desember 2026
 
 - Ikon aplikasi baru: gelembung chat hijau dengan lencana oranye,

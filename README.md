@@ -33,10 +33,14 @@ terlewat saat HP tidak dipegang.
 1. Chat masuk ke WhatsApp Business dan notifikasinya muncul.
 2. Kalau isi chat mengandung kata kunci (bawaan: `pesan` atau `order`),
    aplikasi mencatatnya sebagai pesanan baru.
-3. Pesanan langsung dibacakan: *"Pesanan baru dari [nama]. [isi chat]"*.
-4. Suara diulang tiap 10 detik (bisa diubah) sampai tombol **Terima**
-   ditekan di aplikasi.
-5. Pesanan yang sudah diterima tetap tersimpan sebagai riwayat dan bisa
+3. Aplikasi menampilkan notifikasi pop-up prioritas tinggi yang meluncur
+   dari atas layar dan tampil di layar kunci, walaupun aplikasi sedang
+   tertutup. Di notifikasinya ada tombol **Terima**.
+4. Ada bunyi bel pendek, lalu pesanan dibacakan lewat jalur alarm supaya
+   lebih keras: *"Pesanan baru dari [nama]. [isi chat]"*.
+5. Suara diulang tiap 10 detik (bisa diubah) sampai tombol **Terima**
+   ditekan, baik di notifikasi pop-up maupun di aplikasi.
+6. Pesanan yang sudah diterima tetap tersimpan sebagai riwayat dan bisa
    dihapus kapan saja.
 
 ## Unduh dan pasang APK
@@ -88,14 +92,19 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
    Notif Pesanan**, ketuk menu **⋮** di kanan atas, pilih **Izinkan
    pengaturan terbatas** (*Allow restricted settings*), konfirmasi
    dengan kunci layar, lalu kembali aktifkan akses notifikasinya.
-3. Tekan **Baterai**, cari Notif Pesanan, lalu atur ke **Tanpa batasan**
+3. Izinkan aplikasi menampilkan notifikasi saat diminta, atau tekan
+   **Izin notifikasi pop-up** lalu aktifkan notifikasi Notif Pesanan.
+   Tanpa izin ini pop-up pesanan tidak akan muncul.
+4. Tekan **Baterai**, cari Notif Pesanan, lalu atur ke **Tanpa batasan**
    (nama menunya bisa berbeda tiap merek HP). Ini penting supaya HP tidak
    mematikan suara pengulangan saat layar mati.
-4. Naikkan **volume media**, karena suara pesanan keluar lewat volume media.
-5. Tekan **Coba pesanan**. Harus terdengar suara *"Pesanan baru dari Uji
-   coba. Dua nasi goreng, satu es teh"* dan berulang. Tekan **Terima**
-   untuk menghentikannya.
-6. Tes sungguhan: dari HP lain, kirim chat ke nomor toko yang mengandung
+5. Naikkan **volume alarm**, karena suara pesanan keluar lewat jalur alarm
+   supaya tetap keras walaupun volume media kecil.
+6. Tekan **Coba pesanan**. Notifikasi pop-up harus muncul, terdengar bel
+   lalu suara *"Pesanan baru dari Uji coba. Dua nasi goreng, satu es teh"*
+   dan berulang. Tekan **Terima** di notifikasi atau di aplikasi untuk
+   menghentikannya.
+7. Tes sungguhan: dari HP lain, kirim chat ke nomor toko yang mengandung
    kata `pesan` atau `order`, misalnya *"Kak, mau pesan 2 ayam geprek"*.
 
 ## Pengaturan di aplikasi
@@ -104,6 +113,11 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 | --- | --- | --- |
 | Kata kunci pesanan | `pesan,order` | Pisahkan dengan koma. Chat yang mengandung salah satu kata ini dianggap pesanan. Kosongkan untuk membaca semua chat yang masuk. |
 | Ulangi suara tiap (detik) | `10` | Jeda pengulangan suara selama pesanan belum diterima. Minimal 5 detik, maksimal 300 detik. |
+| Suara bacaan | Bawaan HP | Pilihan suara Bahasa Indonesia yang tersedia di HP. Isi pesanan tetap dibacakan mesin suara HP, bukan suara manusia asli. |
+| Nada suara | `100%` | Rendah 50% sampai tinggi 150%. |
+| Kecepatan bicara | `100%` | Lambat 70% sampai cepat 150%. |
+| Suara keras lewat jalur alarm | Nyala | Bacaan keluar lewat volume alarm dengan volume maksimal. Matikan untuk memakai volume media biasa. |
+| Bunyi bel sebelum dibacakan | Nyala | Bel pendek sebelum pesanan dibacakan, termasuk pada pengulangan. |
 
 Setelah mengubah, tekan **Simpan pengaturan**.
 
@@ -120,8 +134,10 @@ kata itu, ganti kata kuncinya jadi yang lebih khusus, misalnya `order,checkout`.
   WhatsApp.
 - Kalau pratinjau pesan di notifikasi WhatsApp dimatikan, isi chat tidak
   ikut terbaca. Nyalakan pratinjau notifikasi di pengaturan WhatsApp Business.
-- Mode senyap / Jangan Ganggu dan volume media yang kecil bisa membuat
-  suara tidak terdengar.
+- Mode Jangan Ganggu bisa menahan pop-up dan suara, tergantung pengaturan
+  HP. Volume alarm yang kecil juga membuat bacaan pelan.
+- Pop-up tidak muncul kalau izin menampilkan notifikasi aplikasi dimatikan,
+  atau aplikasi di-*force stop* dari pengaturan HP.
 - Riwayat yang disimpan maksimal 100 pesanan. Yang paling lama dan sudah
   diterima dibuang duluan; pesanan yang masih menunggu dipertahankan.
 
@@ -130,8 +146,9 @@ kata itu, ganti kata kuncinya jadi yang lebih khusus, misalnya `order,checkout`.
 Cek satu per satu:
 
 1. Status di aplikasi sudah *"Aktif — siap membaca pesanan"*?
-2. Tombol **Coba pesanan** bunyi? Kalau tidak, cek volume media dan mode
-   senyap / Jangan Ganggu.
+2. Tombol **Coba pesanan** memunculkan pop-up dan bunyi? Kalau pop-up
+   tidak muncul, cek izin notifikasi pop-up. Kalau tidak bunyi, cek
+   volume alarm dan mode Jangan Ganggu.
 3. Notifikasi WhatsApp Business muncul di layar HP saat chat masuk?
    Kalau tidak muncul, aplikasi juga tidak bisa membacanya.
 4. Isi chat mengandung kata kunci yang diatur?
@@ -168,9 +185,11 @@ Hasilnya ada di `app/build/outputs/apk/debug/app-debug.apk`.
 │   └── src/main/
 │       ├── AndroidManifest.xml
 │       ├── java/com/rannskyy/pesanan/
-│       │   ├── MainActivity.java   # Layar utama dan pengaturan
-│       │   ├── PesananService.java # Baca notifikasi, suara, pengulangan
-│       │   └── Data.java           # Penyimpanan lokal
+│       │   ├── MainActivity.java       # Layar utama dan pengaturan
+│       │   ├── PesananService.java     # Baca notifikasi, suara, pengulangan
+│       │   ├── NotifikasiPesanan.java  # Notifikasi pop-up pesanan
+│       │   ├── TerimaReceiver.java     # Tombol Terima di notifikasi
+│       │   └── Data.java               # Penyimpanan lokal
 │       └── res/                    # Ikon, warna, tema, teks
 ├── docs/icon.svg                 # Gambar ikon untuk README
 ├── CHANGELOG.md
