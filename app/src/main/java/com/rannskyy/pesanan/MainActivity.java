@@ -1,116 +1,432 @@
 package com.rannskyy.pesanan;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Layar utama: status izin, pengaturan kata kunci dan jeda pengulangan,
+ * tombol coba, dan daftar pesanan yang masuk.
+ * Tampilannya dibuat langsung dari kode, tanpa library tambahan.
+ */
 public class MainActivity extends Activity {
+
+    private static final int HIJAU_GELAP = Color.parseColor("#063F36");
+    private static final int HIJAU = Color.parseColor("#0B7A5C");
+    private static final int HIJAU_TERANG = Color.parseColor("#0E9F6E");
+    private static final int LATAR = Color.parseColor("#F2F7F4");
+    private static final int TEKS = Color.parseColor("#14201B");
+    private static final int TEKS_REDUP = Color.parseColor("#5B6B63");
+    private static final int ORANYE = Color.parseColor("#F59E0B");
+    private static final int ORANYE_GELAP = Color.parseColor("#B45309");
+    private static final int PUTIH = Color.WHITE;
+
     private LinearLayout daftar;
     private TextView status;
+    private TextView hitungMenunggu;
+    private Button tombolHapusRiwayat;
 
-    @Override protected void onCreate(Bundle b) {
+    @Override
+    protected void onCreate(Bundle b) {
         super.onCreate(b);
+
         LinearLayout isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
-        int p = (int) (16 * getResources().getDisplayMetrics().density);
-        isi.setPadding(p, p, p, p);
+        isi.setPadding(dp(16), dp(16), dp(16), dp(24));
+        isi.setBackgroundColor(LATAR);
 
-        status = teks(isi, "", 16);
-        tombol(isi, "Izin akses notifikasi", () ->
-                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-        teks(isi, "Kata kunci, pisahkan dengan koma. Kosongkan untuk semua chat.", 14);
-        EditText kata = kolom(isi, Data.prefs(this).getString("kata", "pesan,order"), InputType.TYPE_CLASS_TEXT);
-        teks(isi, "Ulangi suara tiap (detik)", 14);
-        EditText jeda = kolom(isi, String.valueOf(Data.prefs(this).getInt("jeda", 10)), InputType.TYPE_CLASS_NUMBER);
-        tombol(isi, "Simpan pengaturan", () -> {
-            int detik = 10;
-            try { detik = Math.max(5, Integer.parseInt(jeda.getText().toString())); }
-            catch (NumberFormatException ignored) { }
-            Data.prefs(this).edit().putString("kata", kata.getText().toString()).putInt("jeda", detik).apply();
-            jeda.setText(String.valueOf(detik));
-            pesanSingkat("Tersimpan");
-        });
-        tombol(isi, "Coba pesanan", () -> {
-            if (PesananService.aktif == null) pesanSingkat("Aktifkan izin notifikasi dulu");
-            else PesananService.aktif.masuk("coba" + System.currentTimeMillis(), "Uji coba",
-                    "Dua nasi goreng, satu es teh");
-        });
+        buatHeader(isi);
+        buatKartuIzin(isi);
+        buatKartuPengaturan(isi);
+
+        // Judul daftar pesanan + jumlah yang masih menunggu.
+        LinearLayout barisJudul = new LinearLayout(this);
+        barisJudul.setOrientation(LinearLayout.HORIZONTAL);
+        barisJudul.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpJudul = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpJudul.topMargin = dp(22);
+        barisJudul.setLayoutParams(lpJudul);
+        TextView judulDaftar = teks(barisJudul, "Pesanan masuk", 19, TEKS, true);
+        judulDaftar.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        hitungMenunggu = teks(barisJudul, "", 13, TEKS_REDUP, true);
+        isi.addView(barisJudul);
+
         daftar = new LinearLayout(this);
         daftar.setOrientation(LinearLayout.VERTICAL);
         isi.addView(daftar);
-        teks(isi, "Developer: Rannskyy", 14);
+
+        tombolHapusRiwayat = tombol(isi, "Hapus riwayat yang sudah diterima",
+                Color.parseColor("#FDECEC"), Color.parseColor("#B3261E"), () -> {
+                    Data.hapusDiterima(this);
+                    tampilkan();
+                    pesanSingkat("Riwayat yang sudah diterima dihapus");
+                });
+        beriMarginAtas(tombolHapusRiwayat, 14);
+
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.1", 13, TEKS_REDUP, false);
+        kaki.setGravity(Gravity.CENTER);
+        beriMarginAtas(kaki, 22);
 
         ScrollView gulir = new ScrollView(this);
+        gulir.setBackgroundColor(LATAR);
+        gulir.setFillViewport(true);
         gulir.addView(isi);
         setContentView(gulir);
     }
 
-    @Override protected void onResume() {
+    private void buatHeader(LinearLayout induk) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(20), dp(20), dp(20), dp(20));
+        header.setBackground(latarGradien(HIJAU_GELAP, HIJAU_TERANG, 24));
+        header.setElevation(dp(4));
+        induk.addView(header);
+
+        teks(header, "Notif Pesanan", 27, PUTIH, true);
+        TextView sub = teks(header,
+                "Pesanan WhatsApp Business dibacakan jadi suara, "
+                        + "diulang sampai kamu menekan Terima.",
+                14, Color.parseColor("#D8F3E6"), false);
+        beriMarginAtas(sub, 4);
+
+        status = teks(header, "", 14, PUTIH, true);
+        status.setPadding(dp(12), dp(7), dp(12), dp(7));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(14);
+        status.setLayoutParams(lp);
+    }
+
+    private void buatKartuIzin(LinearLayout induk) {
+        LinearLayout kartu = kartu(induk);
+        teks(kartu, "Izin yang dibutuhkan", 17, TEKS, true);
+        TextView ket = teks(kartu,
+                "Aktifkan akses notifikasi supaya aplikasi bisa membaca "
+                        + "pesanan yang masuk, lalu atur baterai ke tanpa batasan "
+                        + "supaya suaranya tidak dimatikan HP.",
+                14, TEKS_REDUP, false);
+        beriMarginAtas(ket, 4);
+
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        beriMarginAtas(baris, 14);
+        kartu.addView(baris);
+
+        Button izin = tombol(baris, "Izin notifikasi", HIJAU, PUTIH, () -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            } catch (Exception e) {
+                pesanSingkat("Tidak bisa membuka pengaturan notifikasi");
+            }
+        });
+        izin.setLayoutParams(new LinearLayout.LayoutParams(0, dp(52), 1f));
+
+        View jarak = new View(this);
+        jarak.setLayoutParams(new LinearLayout.LayoutParams(dp(10), 1));
+        baris.addView(jarak);
+
+        Button baterai = tombol(baris, "Baterai", Color.parseColor("#E3F2EA"), HIJAU, () -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception e) {
+                Intent detail = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(detail);
+            }
+        });
+        baterai.setLayoutParams(new LinearLayout.LayoutParams(0, dp(52), 1f));
+    }
+
+    private void buatKartuPengaturan(LinearLayout induk) {
+        LinearLayout kartu = kartu(induk);
+        teks(kartu, "Pengaturan", 17, TEKS, true);
+
+        TextView labelKata = teks(kartu, "Kata kunci pesanan", 14, TEKS, true);
+        beriMarginAtas(labelKata, 14);
+        TextView ketKata = teks(kartu,
+                "Pisahkan dengan koma. Kosongkan untuk membaca semua chat.",
+                13, TEKS_REDUP, false);
+        beriMarginAtas(ketKata, 2);
+        EditText kata = kolom(kartu, "Contoh: pesan,order",
+                Data.prefs(this).getString("kata", "pesan,order"),
+                InputType.TYPE_CLASS_TEXT);
+        beriMarginAtas(kata, 8);
+
+        TextView labelJeda = teks(kartu, "Ulangi suara tiap (detik)", 14, TEKS, true);
+        beriMarginAtas(labelJeda, 16);
+        EditText jeda = kolom(kartu, "10",
+                String.valueOf(Data.prefs(this).getInt("jeda", 10)),
+                InputType.TYPE_CLASS_NUMBER);
+        beriMarginAtas(jeda, 8);
+
+        Button simpan = tombol(kartu, "Simpan pengaturan", HIJAU, PUTIH, () -> {
+            int detik = 10;
+            try {
+                detik = Integer.parseInt(jeda.getText().toString().trim());
+            } catch (NumberFormatException ignored) {
+            }
+            detik = Math.max(5, Math.min(300, detik));
+            Data.prefs(this).edit()
+                    .putString("kata", kata.getText().toString().trim())
+                    .putInt("jeda", detik)
+                    .apply();
+            jeda.setText(String.valueOf(detik));
+            pesanSingkat("Pengaturan tersimpan");
+        });
+        beriMarginAtas(simpan, 16);
+
+        Button coba = tombol(kartu, "Coba pesanan", Color.parseColor("#FFF3E0"),
+                ORANYE_GELAP, () -> {
+                    if (PesananService.aktif == null) {
+                        pesanSingkat("Aktifkan izin notifikasi dulu");
+                    } else {
+                        long sekarang = System.currentTimeMillis();
+                        PesananService.aktif.masuk("coba" + sekarang, "Uji coba",
+                                "Dua nasi goreng, satu es teh", sekarang);
+                    }
+                });
+        beriMarginAtas(coba, 10);
+    }
+
+    @Override
+    protected void onResume() {
         super.onResume();
         PesananService.segarkan = this::tampilkan;
         tampilkan();
     }
 
-    @Override protected void onPause() {
+    @Override
+    protected void onPause() {
         PesananService.segarkan = null;
         super.onPause();
     }
 
     private void tampilkan() {
-        String izin = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-        status.setText(izin != null && izin.contains(getPackageName())
-                ? "Izin notifikasi aktif" : "Izin notifikasi belum aktif");
+        boolean izinAktif = izinNotifikasiAktif();
+        status.setText(izinAktif
+                ? "●  Aktif — siap membaca pesanan"
+                : "●  Izin notifikasi belum aktif");
+        status.setBackground(latarBulat(izinAktif ? PUTIH : ORANYE, 999));
+        status.setTextColor(izinAktif ? HIJAU_GELAP : Color.parseColor("#3A2A00"));
+
         daftar.removeAllViews();
         JSONArray a = Data.daftar(this);
-        for (int i = a.length() - 1; i >= 0; i--) {
+        int menunggu = 0;
+        int diterima = 0;
+        for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            teks(daftar, o.optString("dari") + "\n" + o.optString("teks"), 18);
-            boolean sudah = o.optBoolean("diterima");
-            Button t = tombol(daftar, sudah ? "Sudah diterima" : "Terima", () -> {
-                if (PesananService.aktif != null) PesananService.aktif.diterima(o.optString("id"));
-                else Data.terima(this, o.optString("id"));
-                tampilkan();
-            });
-            t.setEnabled(!sudah);
+            if (o == null) continue;
+            if (o.optBoolean("diterima")) diterima++;
+            else menunggu++;
         }
+        hitungMenunggu.setText(menunggu > 0
+                ? menunggu + " menunggu"
+                : "Tidak ada yang menunggu");
+        hitungMenunggu.setTextColor(menunggu > 0 ? ORANYE_GELAP : TEKS_REDUP);
+
+        if (a.length() == 0) {
+            LinearLayout kosong = kartu(daftar);
+            TextView judul = teks(kosong, "Belum ada pesanan", 17, TEKS, true);
+            judul.setGravity(Gravity.CENTER);
+            TextView ket = teks(kosong,
+                    "Pesanan dari WhatsApp Business yang cocok dengan kata kunci "
+                            + "akan muncul di sini dan dibacakan jadi suara.",
+                    14, TEKS_REDUP, false);
+            ket.setGravity(Gravity.CENTER);
+            beriMarginAtas(ket, 6);
+        } else {
+            for (int i = a.length() - 1; i >= 0; i--) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null) buatKartuPesanan(o);
+            }
+        }
+
+        tombolHapusRiwayat.setVisibility(diterima > 0 ? View.VISIBLE : View.GONE);
+        tombolHapusRiwayat.setText(
+                "Hapus riwayat yang sudah diterima (" + diterima + ")");
     }
 
-    private void pesanSingkat(String s) {
-        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+    private void buatKartuPesanan(JSONObject o) {
+        boolean sudah = o.optBoolean("diterima");
+        String id = o.optString("id");
+
+        LinearLayout kartu = kartu(daftar);
+
+        LinearLayout barisAtas = new LinearLayout(this);
+        barisAtas.setOrientation(LinearLayout.HORIZONTAL);
+        barisAtas.setGravity(Gravity.CENTER_VERTICAL);
+        kartu.addView(barisAtas);
+
+        TextView dari = teks(barisAtas, o.optString("dari"), 16, TEKS, true);
+        dari.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView chip = teks(barisAtas, sudah ? "DITERIMA" : "MENUNGGU", 11,
+                sudah ? HIJAU : ORANYE_GELAP, true);
+        chip.setPadding(dp(9), dp(4), dp(9), dp(4));
+        chip.setBackground(latarBulat(
+                sudah ? Color.parseColor("#E3F2EA") : Color.parseColor("#FFF3E0"), 999));
+
+        long waktu = o.optLong("waktu", 0);
+        if (waktu > 0) {
+            String jam = new SimpleDateFormat("d MMM yyyy • HH.mm",
+                    new Locale("id", "ID")).format(new Date(waktu));
+            TextView teksWaktu = teks(kartu, jam, 13, TEKS_REDUP, false);
+            beriMarginAtas(teksWaktu, 3);
+        }
+
+        TextView isi = teks(kartu, o.optString("teks"), 17, TEKS, false);
+        isi.setLineSpacing(0, 1.15f);
+        beriMarginAtas(isi, 8);
+
+        Button terima = tombol(kartu, sudah ? "Sudah diterima ✓" : "Terima",
+                sudah ? Color.parseColor("#E8ECEA") : HIJAU_TERANG,
+                sudah ? TEKS_REDUP : PUTIH, () -> {
+                    if (PesananService.aktif != null) {
+                        PesananService.aktif.diterima(id);
+                    } else {
+                        Data.terima(this, id);
+                    }
+                    tampilkan();
+                });
+        terima.setEnabled(!sudah);
+        beriMarginAtas(terima, 14);
     }
 
-    private TextView teks(LinearLayout induk, String s, int ukuran) {
+    private boolean izinNotifikasiAktif() {
+        String daftarIzin = Settings.Secure.getString(
+                getContentResolver(), "enabled_notification_listeners");
+        if (daftarIzin == null) return false;
+        for (String bagian : daftarIzin.split(":")) {
+            ComponentName nama = ComponentName.unflattenFromString(bagian);
+            if (nama != null && getPackageName().equals(nama.getPackageName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---------- Pembantu tampilan ----------
+
+    private int dp(int nilai) {
+        return Math.round(nilai * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable latarBulat(int warna, int radiusDp) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setColor(warna);
+        g.setCornerRadius(dp(radiusDp));
+        return g;
+    }
+
+    private GradientDrawable latarGradien(int awal, int akhir, int radiusDp) {
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, new int[]{awal, akhir});
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(radiusDp));
+        return g;
+    }
+
+    private LinearLayout kartu(LinearLayout induk) {
+        LinearLayout kartu = new LinearLayout(this);
+        kartu.setOrientation(LinearLayout.VERTICAL);
+        kartu.setPadding(dp(18), dp(18), dp(18), dp(18));
+        kartu.setBackground(latarBulat(PUTIH, 20));
+        kartu.setElevation(dp(2));
+        beriMarginAtas(kartu, 14);
+        induk.addView(kartu);
+        return kartu;
+    }
+
+    private TextView teks(LinearLayout induk, String s, int ukuranSp,
+                          int warna, boolean tebal) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(ukuran);
-        t.setPadding(0, 24, 0, 8);
+        t.setTextSize(ukuranSp);
+        t.setTextColor(warna);
+        if (tebal) t.setTypeface(Typeface.DEFAULT_BOLD);
         induk.addView(t);
         return t;
     }
 
-    private EditText kolom(LinearLayout induk, String s, int jenis) {
+    private EditText kolom(LinearLayout induk, String petunjuk, String isiAwal, int jenis) {
         EditText e = new EditText(this);
         e.setInputType(jenis);
-        e.setText(s);
+        e.setHint(petunjuk);
+        e.setText(isiAwal);
+        e.setTextSize(16);
+        e.setTextColor(TEKS);
+        e.setHintTextColor(TEKS_REDUP);
+        e.setSingleLine(true);
+        e.setPadding(dp(14), dp(12), dp(14), dp(12));
+        GradientDrawable latar = latarBulat(Color.parseColor("#EEF5F1"), 12);
+        latar.setStroke(dp(1), Color.parseColor("#CFE3D8"));
+        e.setBackground(latar);
+        e.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         induk.addView(e);
         return e;
     }
 
-    private Button tombol(LinearLayout induk, String s, Runnable aksi) {
+    private Button tombol(LinearLayout induk, String label, int warnaLatar,
+                          int warnaTeks, Runnable aksi) {
         Button t = new Button(this);
-        t.setText(s);
+        t.setText(label);
+        t.setAllCaps(false);
+        t.setTextSize(16);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(warnaTeks);
+        t.setBackground(latarBulat(warnaLatar, 14));
+        t.setElevation(dp(1));
+        t.setPadding(dp(14), dp(10), dp(14), dp(10));
+        t.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
         t.setOnClickListener(v -> aksi.run());
         induk.addView(t);
         return t;
+    }
+
+    private void beriMarginAtas(View v, int marginDp) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        LinearLayout.LayoutParams params;
+        if (lp instanceof LinearLayout.LayoutParams) {
+            params = (LinearLayout.LayoutParams) lp;
+        } else {
+            params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        params.topMargin = dp(marginDp);
+        v.setLayoutParams(params);
+    }
+
+    private void pesanSingkat(String s) {
+        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 }

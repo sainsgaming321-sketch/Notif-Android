@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Gelembung chat putih -->
+    <path
+        android:pathData="M40,30h28a12,12 0,0 1,12 12v18a12,12 0,0 1,-12 12H52l-14,12v-12h2a12,12 0,0 1,-12 -12V42a12,12 0,0 1,12 -12z"
+        android:fillColor="#FFFFFF" />
+    <!-- Baris isi pesanan -->
+    <path
+        android:pathData="M39,45h30"
+        android:strokeColor="#0B7A5C"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M39,57h20"
+        android:strokeColor="#9AD8BE"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <!-- Lencana oranye tanda seru -->
+    <path
+        android:pathData="M76,34m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"
+        android:fillColor="#F59E0B"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M76,28v8"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M76,41.5m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0"
+        android:fillColor="#FFFFFF" />
+</vector>

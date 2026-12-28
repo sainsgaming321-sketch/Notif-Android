@@ -1,0 +1,17 @@
+# Hasil build Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+
+# File APK hasil build tidak disimpan di repo,
+# unduh dari artifact GitHub Actions.
+*.apk
+*.aab
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
