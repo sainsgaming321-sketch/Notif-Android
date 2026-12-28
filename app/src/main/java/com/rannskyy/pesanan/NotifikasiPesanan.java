@@ -33,6 +33,11 @@ class NotifikasiPesanan {
         return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
     }
 
+    /** Buat kanalnya sejak awal supaya muncul di pengaturan HP. */
+    static void siapkan(Context c) {
+        buatKanal(c);
+    }
+
     private static void buatKanal(Context c) {
         NotificationManager nm = manajer(c);
         if (nm == null || nm.getNotificationChannel(KANAL) != null) return;
@@ -72,6 +77,7 @@ class NotifikasiPesanan {
                 .setContentText(teks)
                 .setStyle(new Notification.BigTextStyle().bigText(teks))
                 .setCategory(Notification.CATEGORY_MESSAGE)
+                .setVibrate(new long[]{0, 250, 120, 250})
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(ketuk)
                 .addAction(new Notification.Action.Builder(

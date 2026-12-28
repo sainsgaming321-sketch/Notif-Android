@@ -243,6 +243,12 @@ public class PesananService extends NotificationListenerService {
         // Ringkasan grup ("3 pesan baru") dan panggilan bukan pesanan.
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         if (Notification.CATEGORY_CALL.equals(n.category)) return;
+        // Notifikasi status yang terus tampil ("Memeriksa pesan baru",
+        // cadangan, dan sejenisnya) bukan pesanan.
+        if ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0) return;
+        if (Notification.CATEGORY_STATUS.equals(n.category)
+                || Notification.CATEGORY_SERVICE.equals(n.category)
+                || Notification.CATEGORY_PROGRESS.equals(n.category)) return;
 
         Bundle x = n.extras;
         CharSequence dari = x.getCharSequence(Notification.EXTRA_TITLE);
@@ -274,7 +280,8 @@ public class PesananService extends NotificationListenerService {
 
         if (dari == null || teks == null) return;
         String isiTeks = teks.toString().trim();
-        if (isiTeks.isEmpty() || !cocok(isiTeks)) return;
+        if (isiTeks.isEmpty() || notifikasiSistem(dari.toString(), isiTeks)) return;
+        if (!cocok(isiTeks)) return;
         masuk(dari + "|" + waktu + "|" + isiTeks, dari.toString(), isiTeks, waktu);
     }
 
@@ -295,6 +302,29 @@ public class PesananService extends NotificationListenerService {
             }
         }
         return null;
+    }
+
+    /**
+     * Notifikasi bawaan WhatsApp Business sendiri, bukan chat pelanggan.
+     * Contohnya "Memeriksa pesan baru" — mengandung kata "pesan", jadi
+     * tanpa saringan ini ikut terbaca sebagai pesanan.
+     */
+    private boolean notifikasiSistem(String dari, String teks) {
+        String isi = teks.toLowerCase(Locale.ROOT);
+        if (isi.contains("memeriksa pesan baru")
+                || isi.contains("checking for new messages")
+                || isi.contains("mencadangkan pesan")
+                || isi.contains("backing up messages")
+                || isi.contains("menunggu wi-fi")
+                || isi.contains("waiting for wi-fi")
+                || isi.contains("memulihkan media")
+                || isi.contains("restoring media")) {
+            return true;
+        }
+        // Judul "WhatsApp Business" dipakai notifikasi sistem, bukan nama
+        // pelanggan yang mengirim chat.
+        return dari.equalsIgnoreCase("WhatsApp Business")
+                || dari.equalsIgnoreCase("WhatsApp");
     }
 
     private boolean cocok(String teks) {
