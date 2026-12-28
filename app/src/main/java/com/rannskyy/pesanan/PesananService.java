@@ -332,7 +332,7 @@ public class PesananService extends NotificationListenerService {
     }
 
     private boolean cocok(String teks) {
-        String kata = Data.prefs(this).getString("kata", "pesan,order");
+        String kata = Data.kataKunci(this);
         if (kata == null || kata.trim().isEmpty()) return true;
         String isi = teks.toLowerCase(Locale.ROOT);
         for (String k : kata.toLowerCase(Locale.ROOT).split(",")) {

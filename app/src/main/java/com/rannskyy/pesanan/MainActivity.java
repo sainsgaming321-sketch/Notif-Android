@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.1", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.2", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -223,8 +223,8 @@ public class MainActivity extends Activity {
                 "Pisahkan dengan koma. Kosongkan untuk membaca semua chat.",
                 13, TEKS_REDUP, false);
         beriMarginAtas(ketKata, 2);
-        EditText kata = kolom(kartu, "Contoh: pesan,order",
-                Data.prefs(this).getString("kata", "pesan,order"),
+        EditText kata = kolom(kartu, "Contoh: mau,ayam,nasi",
+                Data.kataKunci(this),
                 InputType.TYPE_CLASS_TEXT);
         beriMarginAtas(kata, 8);
 

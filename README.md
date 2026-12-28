@@ -112,7 +112,7 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 
 | Pengaturan | Bawaan | Keterangan |
 | --- | --- | --- |
-| Kata kunci pesanan | `pesan,order` | Pisahkan dengan koma. Chat yang mengandung salah satu kata ini dianggap pesanan. Kosongkan untuk membaca semua chat yang masuk. |
+| Kata kunci pesanan | `mau,pesan,order,beli,ada,bun,ayam,penyet,tahu,tempe,ikan,nasi,uduk,berapa,harga,antar,kirim,ambil,sambal` | Pisahkan dengan koma. Chat yang mengandung salah satu kata ini dianggap pesanan, jadi pelanggan tidak harus menulis "pesan" — misalnya "bun saya mau nasi uduk ada" tetap terbaca. Kosongkan untuk membaca semua chat pribadi yang masuk. |
 | Ulangi suara tiap (detik) | `10` | Jeda pengulangan suara selama pesanan belum diterima. Minimal 5 detik, maksimal 300 detik. |
 | Suara bacaan | Bawaan HP | Pilihan suara Bahasa Indonesia yang tersedia di HP. Isi pesanan tetap dibacakan mesin suara HP, bukan suara manusia asli. |
 | Nada suara | `100%` | Rendah 50% sampai tinggi 150%. |
