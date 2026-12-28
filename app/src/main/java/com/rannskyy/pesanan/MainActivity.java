@@ -1,22 +1,32 @@
 package com.rannskyy.pesanan;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioAttributes;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,7 +34,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -48,6 +61,14 @@ public class MainActivity extends Activity {
     private TextView status;
     private TextView hitungMenunggu;
     private Button tombolHapusRiwayat;
+    private Spinner pilihanSuara;
+    private final List<String> namaSuaraPilihan = new ArrayList<>();
+    private SeekBar nadaBar;
+    private SeekBar kecepatanBar;
+    private Switch kerasSwitch;
+    private Switch belSwitch;
+    private TextToSpeech suaraTes;
+    private boolean suaraTesSiap;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -88,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.1", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -97,6 +118,21 @@ public class MainActivity extends Activity {
         gulir.setFillViewport(true);
         gulir.addView(isi);
         setContentView(gulir);
+
+        // Izin menampilkan notifikasi pop-up (Android 13+).
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+        siapkanSuaraTes();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (suaraTes != null) suaraTes.shutdown();
+        super.onDestroy();
     }
 
     private void buatHeader(LinearLayout induk) {
@@ -127,7 +163,8 @@ public class MainActivity extends Activity {
         teks(kartu, "Izin yang dibutuhkan", 17, TEKS, true);
         TextView ket = teks(kartu,
                 "Aktifkan akses notifikasi supaya aplikasi bisa membaca "
-                        + "pesanan yang masuk, lalu atur baterai ke tanpa batasan "
+                        + "pesanan yang masuk, izinkan aplikasi menampilkan "
+                        + "notifikasi pop-up, lalu atur baterai ke tanpa batasan "
                         + "supaya suaranya tidak dimatikan HP.",
                 14, TEKS_REDUP, false);
         beriMarginAtas(ket, 4);
@@ -160,6 +197,18 @@ public class MainActivity extends Activity {
             }
         });
         baterai.setLayoutParams(new LinearLayout.LayoutParams(0, dp(52), 1f));
+
+        Button popUp = tombol(kartu, "Izin notifikasi pop-up",
+                Color.parseColor("#E3F2EA"), HIJAU, () -> {
+                    try {
+                        Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        startActivity(i);
+                    } catch (Exception e) {
+                        pesanSingkat("Tidak bisa membuka pengaturan notifikasi");
+                    }
+                });
+        beriMarginAtas(popUp, 10);
     }
 
     private void buatKartuPengaturan(LinearLayout induk) {
@@ -184,6 +233,43 @@ public class MainActivity extends Activity {
                 InputType.TYPE_CLASS_NUMBER);
         beriMarginAtas(jeda, 8);
 
+        TextView labelSuara = teks(kartu, "Suara bacaan", 14, TEKS, true);
+        beriMarginAtas(labelSuara, 16);
+        TextView ketSuara = teks(kartu,
+                "Pilihan suara Bahasa Indonesia yang tersedia di HP ini.",
+                13, TEKS_REDUP, false);
+        beriMarginAtas(ketSuara, 2);
+        pilihanSuara = new Spinner(this);
+        namaSuaraPilihan.clear();
+        namaSuaraPilihan.add("");
+        pilihanSuara.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item,
+                new ArrayList<>(Collections.singletonList("Bawaan HP"))));
+        pilihanSuara.setBackground(latarBulat(Color.parseColor("#EEF5F1"), 12));
+        pilihanSuara.setPadding(dp(10), dp(8), dp(10), dp(8));
+        beriMarginAtas(pilihanSuara, 8);
+        kartu.addView(pilihanSuara);
+
+        TextView labelNada = teks(kartu, "", 14, TEKS, true);
+        beriMarginAtas(labelNada, 16);
+        nadaBar = geser(kartu, 50, 150, Data.prefs(this).getInt("nada", 100),
+                nilai -> labelNada.setText("Nada suara: " + nilai + "%"));
+        labelNada.setText("Nada suara: " + nadaBar.getProgress() + "%");
+
+        TextView labelKecepatan = teks(kartu, "", 14, TEKS, true);
+        beriMarginAtas(labelKecepatan, 12);
+        kecepatanBar = geser(kartu, 70, 150,
+                Data.prefs(this).getInt("kecepatan", 100),
+                nilai -> labelKecepatan.setText("Kecepatan bicara: " + nilai + "%"));
+        labelKecepatan.setText("Kecepatan bicara: " + kecepatanBar.getProgress() + "%");
+
+        kerasSwitch = saklar(kartu, "Suara keras lewat jalur alarm",
+                Data.prefs(this).getBoolean("suara_keras", true));
+        beriMarginAtas(kerasSwitch, 14);
+        belSwitch = saklar(kartu, "Bunyi bel sebelum dibacakan",
+                Data.prefs(this).getBoolean("bel", true));
+        beriMarginAtas(belSwitch, 6);
+
         Button simpan = tombol(kartu, "Simpan pengaturan", HIJAU, PUTIH, () -> {
             int detik = 10;
             try {
@@ -191,14 +277,27 @@ public class MainActivity extends Activity {
             } catch (NumberFormatException ignored) {
             }
             detik = Math.max(5, Math.min(300, detik));
+            int posisiSuara = pilihanSuara.getSelectedItemPosition();
+            String namaSuara = posisiSuara >= 0
+                    && posisiSuara < namaSuaraPilihan.size()
+                    ? namaSuaraPilihan.get(posisiSuara) : "";
             Data.prefs(this).edit()
                     .putString("kata", kata.getText().toString().trim())
                     .putInt("jeda", detik)
+                    .putString("suara_nama", namaSuara)
+                    .putInt("nada", nadaBar.getProgress())
+                    .putInt("kecepatan", kecepatanBar.getProgress())
+                    .putBoolean("suara_keras", kerasSwitch.isChecked())
+                    .putBoolean("bel", belSwitch.isChecked())
                     .apply();
             jeda.setText(String.valueOf(detik));
             pesanSingkat("Pengaturan tersimpan");
         });
         beriMarginAtas(simpan, 16);
+
+        Button cobaSuara = tombol(kartu, "Coba suara",
+                Color.parseColor("#E3F2EA"), HIJAU, this::cobaSuara);
+        beriMarginAtas(cobaSuara, 10);
 
         Button coba = tombol(kartu, "Coba pesanan", Color.parseColor("#FFF3E0"),
                 ORANYE_GELAP, () -> {
@@ -329,6 +428,114 @@ public class MainActivity extends Activity {
             }
         }
         return false;
+    }
+
+    // ---------- Suara ----------
+
+    private interface SaatGeser {
+        void berubah(int nilai);
+    }
+
+    private SeekBar geser(LinearLayout induk, int min, int maks, int awal,
+                          SaatGeser saatGeser) {
+        SeekBar s = new SeekBar(this);
+        s.setMin(min);
+        s.setMax(maks);
+        s.setProgress(Math.max(min, Math.min(maks, awal)));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean dariUser) {
+                saatGeser.berubah(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+        induk.addView(s);
+        return s;
+    }
+
+    private Switch saklar(LinearLayout induk, String label, boolean awal) {
+        Switch s = new Switch(this);
+        s.setText(label);
+        s.setTextSize(15);
+        s.setTextColor(TEKS);
+        s.setChecked(awal);
+        induk.addView(s);
+        return s;
+    }
+
+    /** Isi pilihan suara dari suara Bahasa Indonesia yang ada di HP. */
+    private void siapkanSuaraTes() {
+        suaraTes = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || suaraTes == null) return;
+            suaraTes.setLanguage(new Locale("id", "ID"));
+            suaraTesSiap = true;
+            try {
+                if (suaraTes.getVoices() == null) return;
+                List<Voice> daftarSuara = new ArrayList<>();
+                for (Voice v : suaraTes.getVoices()) {
+                    if (v.getLocale() != null
+                            && "id".equals(v.getLocale().getLanguage())) {
+                        daftarSuara.add(v);
+                    }
+                }
+                Collections.sort(daftarSuara,
+                        (a, b) -> a.getName().compareTo(b.getName()));
+                if (daftarSuara.isEmpty()) return;
+                List<String> label = new ArrayList<>();
+                label.add("Bawaan HP");
+                namaSuaraPilihan.clear();
+                namaSuaraPilihan.add("");
+                for (int i = 0; i < daftarSuara.size(); i++) {
+                    label.add("Bahasa Indonesia " + (i + 1));
+                    namaSuaraPilihan.add(daftarSuara.get(i).getName());
+                }
+                pilihanSuara.setAdapter(new ArrayAdapter<>(this,
+                        android.R.layout.simple_spinner_dropdown_item, label));
+                String tersimpan = Data.prefs(this).getString("suara_nama", "");
+                int posisi = namaSuaraPilihan.indexOf(tersimpan);
+                if (posisi > 0) pilihanSuara.setSelection(posisi);
+            } catch (Exception ignored) {
+                // Pilihan suara tetap "Bawaan HP".
+            }
+        });
+    }
+
+    private void cobaSuara() {
+        if (!suaraTesSiap || suaraTes == null) {
+            pesanSingkat("Suara belum siap, coba lagi sebentar");
+            return;
+        }
+        int posisi = pilihanSuara.getSelectedItemPosition();
+        if (posisi > 0 && posisi < namaSuaraPilihan.size()) {
+            try {
+                for (Voice v : suaraTes.getVoices()) {
+                    if (namaSuaraPilihan.get(posisi).equals(v.getName())) {
+                        suaraTes.setVoice(v);
+                        break;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        suaraTes.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(kerasSwitch.isChecked()
+                        ? AudioAttributes.USAGE_ALARM
+                        : AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
+        suaraTes.setPitch(nadaBar.getProgress() / 100f);
+        suaraTes.setSpeechRate(kecepatanBar.getProgress() / 100f);
+        Bundle params = new Bundle();
+        params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+        suaraTes.speak("Pesanan baru dari Uji coba. Dua nasi goreng, satu es teh",
+                TextToSpeech.QUEUE_FLUSH, params, "coba-suara");
     }
 
     // ---------- Pembantu tampilan ----------

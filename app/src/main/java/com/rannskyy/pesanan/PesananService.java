@@ -1,6 +1,10 @@
 package com.rannskyy.pesanan;
 
 import android.app.Notification;
+import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,6 +13,7 @@ import android.os.PowerManager;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,9 +21,10 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 /**
- * Membaca notifikasi WhatsApp Business, lalu membacakan pesanan yang
- * cocok dengan kata kunci memakai suara (TextToSpeech). Suara diulang
- * terus sampai pesanan ditandai diterima di aplikasi.
+ * Membaca notifikasi WhatsApp Business, menampilkan notifikasi pop-up,
+ * lalu membacakan pesanan yang cocok dengan kata kunci memakai suara
+ * (TextToSpeech) lewat jalur alarm supaya lebih keras. Suara diulang
+ * terus sampai pesanan ditandai diterima.
  */
 public class PesananService extends NotificationListenerService {
 
@@ -33,22 +39,33 @@ public class PesananService extends NotificationListenerService {
     private TextToSpeech suara;
     private boolean siap;
     private PowerManager.WakeLock kunci;
+    private ToneGenerator bel;
+    private String namaSuaraTerpasang;
 
     private final Runnable ulang = new Runnable() {
         @Override
         public void run() {
-            if (siap && suara != null && !suara.isSpeaking()) {
-                JSONArray a = Data.daftar(PesananService.this);
-                for (int i = 0; i < a.length(); i++) {
-                    JSONObject o = a.optJSONObject(i);
-                    if (o != null && !o.optBoolean("diterima")) {
-                        ucapkan(o.optString("dari"), o.optString("teks"));
-                    }
-                }
+            if (siap && suara != null && !suara.isSpeaking() && adaMenunggu()) {
+                bunyikanBel();
+                // Beri jeda sebentar supaya bel selesai sebelum dibacakan.
+                handler.postDelayed(bacakan, 550L);
             }
             jadwalkan();
         }
     };
+
+    private final Runnable bacakan = this::bacakanMenunggu;
+
+    private void bacakanMenunggu() {
+        if (!siap || suara == null || suara.isSpeaking()) return;
+        JSONArray a = Data.daftar(this);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !o.optBoolean("diterima")) {
+                ucapkan(o.optString("dari"), o.optString("teks"));
+            }
+        }
+    }
 
     @Override
     public void onCreate() {
@@ -57,6 +74,11 @@ public class PesananService extends NotificationListenerService {
         kunci = ((PowerManager) getSystemService(POWER_SERVICE))
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pesanan:suara");
         kunci.setReferenceCounted(false);
+        try {
+            bel = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
+        } catch (RuntimeException ignored) {
+            bel = null;
+        }
         suara = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS || suara == null) return;
             int hasil = suara.setLanguage(new Locale("id", "ID"));
@@ -77,6 +99,16 @@ public class PesananService extends NotificationListenerService {
     public void onListenerConnected() {
         super.onListenerConnected();
         aktif = this;
+        // Tampilkan lagi pop-up pesanan yang masih menunggu, misalnya
+        // setelah HP atau layanan notifikasi baru menyala lagi.
+        JSONArray a = Data.daftar(this);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !o.optBoolean("diterima")) {
+                NotifikasiPesanan.tampilkan(this, o.optString("id"),
+                        o.optString("dari"), o.optString("teks"));
+            }
+        }
     }
 
     @Override
@@ -89,15 +121,65 @@ public class PesananService extends NotificationListenerService {
     public void onDestroy() {
         if (aktif == this) aktif = null;
         handler.removeCallbacks(ulang);
+        handler.removeCallbacks(bacakan);
         if (kunci != null && kunci.isHeld()) kunci.release();
+        if (bel != null) bel.release();
         if (suara != null) suara.shutdown();
         super.onDestroy();
     }
 
+    private void bunyikanBel() {
+        if (bel == null) return;
+        if (!Data.prefs(this).getBoolean("bel", true)) return;
+        try {
+            bel.startTone(ToneGenerator.TONE_PROP_BEEP, 400);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    /**
+     * Terapkan pilihan suara, nada, kecepatan, dan jalur suara dari
+     * pengaturan. Jalur alarm membuat bacaan tetap keras walaupun
+     * volume media HP kecil.
+     */
+    private void terapkanPengaturanSuara() {
+        if (suara == null) return;
+        SharedPreferences p = Data.prefs(this);
+        boolean keras = p.getBoolean("suara_keras", true);
+        suara.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(keras ? AudioAttributes.USAGE_ALARM
+                        : AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
+        suara.setPitch(p.getInt("nada", 100) / 100f);
+        suara.setSpeechRate(p.getInt("kecepatan", 100) / 100f);
+
+        String nama = p.getString("suara_nama", "");
+        if (nama != null && !nama.isEmpty() && !nama.equals(namaSuaraTerpasang)) {
+            try {
+                if (suara.getVoices() != null) {
+                    for (Voice v : suara.getVoices()) {
+                        if (nama.equals(v.getName())) {
+                            if (suara.setVoice(v) == TextToSpeech.SUCCESS) {
+                                namaSuaraTerpasang = nama;
+                            }
+                            break;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Suara pilihan tidak tersedia lagi, pakai yang sekarang.
+            }
+        }
+    }
+
     private void ucapkan(String dari, String teks) {
         if (suara == null) return;
+        terapkanPengaturanSuara();
+        Bundle params = new Bundle();
+        params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
         suara.speak("Pesanan baru dari " + dari + ". " + teks,
-                TextToSpeech.QUEUE_ADD, null,
+                TextToSpeech.QUEUE_ADD, params,
                 "pesanan-" + System.nanoTime());
     }
 
@@ -122,18 +204,27 @@ public class PesananService extends NotificationListenerService {
         }
     }
 
-    /** Pesanan baru masuk: catat, bacakan sekarang juga, lalu ulangi berkala. */
+    /**
+     * Pesanan baru masuk: catat, tampilkan notifikasi pop-up, bunyikan bel,
+     * bacakan sekarang juga, lalu ulangi berkala sampai diterima.
+     */
     void masuk(String id, String dari, String teks, long waktu) {
         if (!Data.tambah(this, id, dari, teks, waktu)) return;
-        if (siap) ucapkan(dari, teks);
+        NotifikasiPesanan.tampilkan(this, id, dari, teks);
+        if (siap && suara != null && !suara.isSpeaking()) {
+            bunyikanBel();
+            handler.postDelayed(() -> ucapkan(dari, teks), 550L);
+        }
         jadwalkan();
         if (segarkan != null) segarkan.run();
     }
 
     void diterima(String id) {
         Data.terima(this, id);
+        NotifikasiPesanan.batalkan(this, id);
         if (suara != null) suara.stop();
         handler.removeCallbacks(ulang);
+        handler.removeCallbacks(bacakan);
         if (adaMenunggu()) {
             // Masih ada pesanan lain: bacakan lagi sebentar lagi,
             // jangan menunggu jeda penuh.
