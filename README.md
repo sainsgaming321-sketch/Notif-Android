@@ -48,8 +48,28 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 3. Di bagian **Artifacts**, unduh `notif-pesanan-apk`.
 4. Ekstrak file zip-nya, lalu pasang `app-debug.apk` di HP yang ada
    WhatsApp Business-nya.
-5. Kalau muncul peringatan Google Play Protect saat memasang, itu wajar
-   untuk APK yang dipasang manual. Pilih **Tetap pasang** / **Install anyway**.
+5. Kemungkinan besar muncul blokir Google Play Protect: *"Aplikasi
+   diblokir untuk melindungi perangkat Anda"*. Ini bukan karena aplikasinya
+   berbahaya, tapi karena Google otomatis memblokir aplikasi yang dipasang
+   dari browser/file manager dan meminta akses notifikasi — akses yang
+   memang jadi inti aplikasi ini. Tidak ada tombol "tetap pasang" di
+   dialog itu, dan blokir ini tidak bisa dihilangkan dari kode aplikasi
+   tanpa menghilangkan fungsi membaca pesanannya.
+
+   Karena APK ini kamu buat dan build sendiri dari repo ini, cara
+   memasangnya:
+
+   1. Tekan **Oke** untuk menutup dialog blokir.
+   2. Buka **Play Store** → foto profil → **Play Protect** → ikon gerigi.
+   3. Matikan **Pindai aplikasi dengan Play Protect** untuk sementara.
+   4. Pasang lagi `app-debug.apk` sampai selesai.
+   5. **Segera nyalakan lagi** pemindaian Play Protect di tempat yang sama.
+
+   Hanya lakukan ini untuk APK hasil build repo ini sendiri. Jangan
+   mematikan Play Protect untuk APK dari orang atau tautan yang tidak
+   dikenal. Alternatif tanpa mematikan Play Protect: pasang lewat ADB
+   dari komputer (`adb install app-debug.apk`), karena ADB bukan sumber
+   pemasangan yang diblokir Google.
 6. Kalau versi lama sudah terpasang dan pemasangan ditolak, hapus dulu
    aplikasi yang lama, baru pasang yang baru. Catatan pesanan lama ikut
    terhapus, karena APK hasil build otomatis ditandatangani kunci debug
@@ -61,6 +81,13 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 2. Tekan **Izin notifikasi**, lalu aktifkan akses notifikasi untuk
    Notif Pesanan. Status di bagian atas aplikasi berubah jadi
    *"Aktif — siap membaca pesanan"*.
+
+   Kalau tombol aksesnya abu-abu dan muncul tulisan **Pengaturan
+   terbatas** (*Restricted setting*), itu pengaman Android untuk
+   aplikasi yang dipasang manual. Buka **Pengaturan HP → Aplikasi →
+   Notif Pesanan**, ketuk menu **⋮** di kanan atas, pilih **Izinkan
+   pengaturan terbatas** (*Allow restricted settings*), konfirmasi
+   dengan kunci layar, lalu kembali aktifkan akses notifikasinya.
 3. Tekan **Baterai**, cari Notif Pesanan, lalu atur ke **Tanpa batasan**
    (nama menunya bisa berbeda tiap merek HP). Ini penting supaya HP tidak
    mematikan suara pengulangan saat layar mati.
