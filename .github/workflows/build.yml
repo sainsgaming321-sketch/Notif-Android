@@ -14,6 +14,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
+      - name: Simpan kunci tanda tangan debug tetap
+        uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: notif-pesanan-debug-keystore
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v6
         with:
