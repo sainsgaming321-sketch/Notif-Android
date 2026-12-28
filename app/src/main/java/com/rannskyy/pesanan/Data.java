@@ -2,11 +2,21 @@ package com.rannskyy.pesanan;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+/**
+ * Penyimpanan sederhana di HP (SharedPreferences).
+ * Isinya: pengaturan (kata kunci, jeda pengulangan) dan daftar pesanan.
+ * Tidak ada data yang dikirim ke server mana pun.
+ */
 class Data {
+
+    /** Batas riwayat yang disimpan supaya daftar tidak membengkak. */
+    private static final int MAKS_RIWAYAT = 100;
+
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("data", Context.MODE_PRIVATE);
     }
@@ -19,28 +29,76 @@ class Data {
         }
     }
 
-    static boolean tambah(Context c, String id, String dari, String teks) {
+    private static void simpan(Context c, JSONArray a) {
+        prefs(c).edit().putString("daftar", a.toString()).apply();
+    }
+
+    /**
+     * Tambah pesanan baru. Mengembalikan false kalau pesanan yang sama
+     * sudah pernah dicatat (notifikasi yang sama bisa muncul berkali-kali).
+     */
+    static boolean tambah(Context c, String id, String dari, String teks, long waktu) {
         JSONArray a = daftar(c);
-        for (int i = 0; i < a.length(); i++)
-            if (a.optJSONObject(i).optString("id").equals(id)) return false;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && id.equals(o.optString("id"))) return false;
+        }
         try {
-            a.put(new JSONObject().put("id", id).put("dari", dari).put("teks", teks).put("diterima", false));
+            a.put(new JSONObject()
+                    .put("id", id)
+                    .put("dari", dari)
+                    .put("teks", teks)
+                    .put("waktu", waktu)
+                    .put("diterima", false));
         } catch (JSONException e) {
             return false;
         }
-        while (a.length() > 100) a.remove(0);
-        prefs(c).edit().putString("daftar", a.toString()).apply();
+        pangkas(a);
+        simpan(c, a);
         return true;
+    }
+
+    /**
+     * Jaga riwayat tetap di bawah batas. Yang dibuang duluan adalah
+     * pesanan yang sudah diterima, supaya pesanan yang masih menunggu
+     * tidak hilang diam-diam dan suaranya berhenti sendiri.
+     */
+    private static void pangkas(JSONArray a) {
+        while (a.length() > MAKS_RIWAYAT) {
+            int buang = 0;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && o.optBoolean("diterima")) {
+                    buang = i;
+                    break;
+                }
+            }
+            a.remove(buang);
+        }
     }
 
     static void terima(Context c, String id) {
         JSONArray a = daftar(c);
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            if (o.optString("id").equals(id)) {
-                try { o.put("diterima", true); } catch (JSONException ignored) { }
+            if (o != null && id.equals(o.optString("id"))) {
+                try {
+                    o.put("diterima", true);
+                } catch (JSONException ignored) {
+                }
             }
         }
-        prefs(c).edit().putString("daftar", a.toString()).apply();
+        simpan(c, a);
+    }
+
+    /** Hapus semua pesanan yang sudah diterima. Pesanan menunggu tetap ada. */
+    static void hapusDiterima(Context c) {
+        JSONArray lama = daftar(c);
+        JSONArray baru = new JSONArray();
+        for (int i = 0; i < lama.length(); i++) {
+            JSONObject o = lama.optJSONObject(i);
+            if (o != null && !o.optBoolean("diterima")) baru.put(o);
+        }
+        simpan(c, baru);
     }
 }

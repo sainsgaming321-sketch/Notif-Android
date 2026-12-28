@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="216" height="216" role="img" aria-label="Ikon Notif Pesanan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#063F36"/>
+      <stop offset="1" stop-color="#0E9F6E"/>
+    </linearGradient>
+    <clipPath id="round"><rect width="108" height="108" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <circle cx="88" cy="6" r="26" fill="#ffffff" opacity="0.08"/>
+    <circle cx="14" cy="102" r="20" fill="#ffffff" opacity="0.06"/>
+    <path d="M40 30h28a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12H52L38 84V72h2a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12z" fill="#ffffff"/>
+    <path d="M39 45h30" stroke="#0B7A5C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M39 57h20" stroke="#9AD8BE" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="76" cy="34" r="12" fill="#F59E0B" stroke="#ffffff" stroke-width="3"/>
+    <path d="M76 28v8" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="76" cy="41.5" r="2.2" fill="#ffffff"/>
+  </g>
+</svg>
