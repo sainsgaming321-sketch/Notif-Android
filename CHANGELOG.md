@@ -7,6 +7,8 @@
   tidak dibacakan. Notifikasi status/cadangan/proses juga diabaikan.
 - Kanal notifikasi "Pesanan masuk" dibuat sejak aplikasi dibuka, jadi
   langsung muncul di pengaturan notifikasi HP.
+- Chat grup tidak diteruskan: hanya chat pribadi pelanggan yang
+  dianggap pesanan.
 
 ## 1.2 — 28 Desember 2026
 

@@ -251,6 +251,9 @@ public class PesananService extends NotificationListenerService {
                 || Notification.CATEGORY_PROGRESS.equals(n.category)) return;
 
         Bundle x = n.extras;
+        // Chat grup tidak diteruskan, hanya chat pribadi pelanggan.
+        if (x.getBoolean("android.isGroupConversation", false)) return;
+        if (x.getCharSequence("android.conversationTitle") != null) return;
         CharSequence dari = x.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence teks = x.getCharSequence(Notification.EXTRA_TEXT);
         // Pesan panjang sering terpotong di EXTRA_TEXT, teks utuhnya di sini.
@@ -273,8 +276,9 @@ public class PesananService extends NotificationListenerService {
             String pengirim = namaPengirim(m);
             if (pengirim != null && dari != null
                     && !pengirim.equalsIgnoreCase(dari.toString())) {
-                // Chat grup: judulnya nama grup, tambahkan nama pengirimnya.
-                dari = dari + " • " + pengirim;
+                // Nama pengirim beda dari judul berarti chat grup
+                // (judulnya nama grup): tidak diteruskan.
+                return;
             }
         }
 
