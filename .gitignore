@@ -15,3 +15,6 @@ captures/
 # Sistem operasi
 .DS_Store
 Thumbs.db
+
+# Kunci tanda tangan hasil uraian base64 saat build
+app/debug.keystore

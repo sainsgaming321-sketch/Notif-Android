@@ -76,11 +76,13 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
    dikenal. Alternatif tanpa mematikan Play Protect: pasang lewat ADB
    dari komputer (`adb install app-debug.apk`), karena ADB bukan sumber
    pemasangan yang diblokir Google.
-6. Update bisa langsung ditimpa di atas versi lama, karena build otomatis
-   memakai kunci tanda tangan debug yang sama di setiap build. Kalau
-   pemasangan menimpa tetap ditolak (misalnya versi lama dipasang sebelum
-   kunci tetap dipakai), hapus dulu aplikasi yang lama, baru pasang yang
-   baru. Catatan pesanan lama ikut terhapus.
+6. Update bisa langsung ditimpa di atas versi lama, karena kunci tanda
+   tangan tetap disimpan di repo (`app/debug.keystore.b64`) dan dipakai di
+   setiap build. Jangan hapus atau ganti file kunci itu, nanti update
+   bentrok lagi. Kalau versi yang terpasang lebih lama dari 1.2.5,
+   hapus dulu aplikasi yang lama sekali, baru pasang 1.2.5; sesudah itu
+   update berikutnya bisa ditimpa langsung. Catatan pesanan lama ikut
+   terhapus saat aplikasi dihapus.
 
 ## Pengaturan awal di HP
 
