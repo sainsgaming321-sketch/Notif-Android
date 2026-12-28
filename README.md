@@ -122,8 +122,8 @@ APK dibuat otomatis oleh GitHub Actions setiap ada perubahan kode.
 | Nada suara | `100%` | Rendah 50% sampai tinggi 150%. |
 | Kecepatan bicara | `100%` | Lambat 70% sampai cepat 150%. |
 | Suara keras lewat jalur alarm | Nyala | Bacaan keluar lewat volume alarm dengan volume maksimal. Matikan untuk memakai volume media biasa. |
-| Bunyi bel sebelum dibacakan | Nyala | Bel pendek sebelum pesanan dibacakan, termasuk pada pengulangan. |
-| Suara pembuka | Belum ada | Berkas audio pilihan sendiri (misalnya nada TikTok yang sudah diunduh) diputar dulu, baru isi chat dibacakan. Menggantikan bel selama berkasnya ada; bisa dihapus untuk kembali ke bel. |
+| Suara pembuka bawaan | Nyala | Empat nada ceria ciri khas aplikasi sebelum pesanan dibacakan, termasuk pada pengulangan. |
+| Suara pembuka | Belum ada | Berkas audio pilihan sendiri (misalnya nada TikTok yang sudah diunduh) diputar dulu, baru isi chat dibacakan. Menggantikan suara bawaan selama berkasnya ada; bisa dihapus untuk kembali ke suara bawaan. |
 
 Setelah mengubah, tekan **Simpan pengaturan**.
 

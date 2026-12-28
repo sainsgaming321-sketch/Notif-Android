@@ -3,7 +3,9 @@ package com.rannskyy.pesanan;
 import android.app.Notification;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.ToneGenerator;
 import android.os.Bundle;
@@ -136,8 +138,8 @@ public class PesananService extends NotificationListenerService {
     private void bunyikanPembuka(Runnable sesudah) {
         java.io.File berkas = Data.berkasPembuka(this);
         if (!berkas.exists() || berkas.length() == 0) {
-            bunyikanBel();
-            handler.postDelayed(sesudah, 550L);
+            bunyikanCiriKhas();
+            handler.postDelayed(sesudah, 1050L);
             return;
         }
         hentikanPembuka();
@@ -162,8 +164,8 @@ public class PesananService extends NotificationListenerService {
             pembuka.start();
         } catch (Exception e) {
             hentikanPembuka();
-            bunyikanBel();
-            handler.postDelayed(sesudah, 550L);
+            bunyikanCiriKhas();
+            handler.postDelayed(sesudah, 1050L);
         }
     }
 
@@ -178,13 +180,62 @@ public class PesananService extends NotificationListenerService {
         }
     }
 
-    private void bunyikanBel() {
-        if (bel == null) return;
+    /**
+     * Suara pembuka bawaan ciri khas aplikasi: empat nada ceria naik
+     * (mi-sol-la-mi tinggi) dibuat langsung dari kode, diputar lewat
+     * jalur alarm sebelum isi chat dibacakan.
+     */
+    private void bunyikanCiriKhas() {
         if (!Data.prefs(this).getBoolean("bel", true)) return;
-        try {
-            bel.startTone(ToneGenerator.TONE_PROP_BEEP, 400);
-        } catch (RuntimeException ignored) {
-        }
+        final double[] nada = {659.25, 783.99, 880.00, 1318.51};
+        final int laju = 44100;
+        final int perNada = laju / 5; // 200 ms per nada
+        new Thread(() -> {
+            AudioTrack trek = null;
+            try {
+                short[] sampel = new short[perNada * nada.length];
+                for (int i = 0; i < sampel.length; i++) {
+                    double f = nada[i / perNada];
+                    double t = (i % perNada) / (double) laju;
+                    double redup = 1.0 - 0.6 * (i % perNada) / (double) perNada;
+                    double nilai = Math.sin(2 * Math.PI * f * t)
+                            + 0.35 * Math.sin(4 * Math.PI * f * t);
+                    sampel[i] = (short) (nilai / 1.35 * redup * 30000);
+                }
+                trek = new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(
+                                        AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build())
+                        .setAudioFormat(new AudioFormat.Builder()
+                                .setSampleRate(laju)
+                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                .build())
+                        .setBufferSizeInBytes(sampel.length * 2)
+                        .setTransferMode(AudioTrack.MODE_STATIC)
+                        .build();
+                trek.write(sampel, 0, sampel.length);
+                trek.play();
+                Thread.sleep(900);
+            } catch (Exception ignored) {
+                if (bel != null) {
+                    try {
+                        bel.startTone(ToneGenerator.TONE_PROP_BEEP, 400);
+                    } catch (RuntimeException ignored2) {
+                    }
+                }
+            } finally {
+                if (trek != null) {
+                    try {
+                        trek.stop();
+                    } catch (Exception ignored) {
+                    }
+                    trek.release();
+                }
+            }
+        }).start();
     }
 
     /**

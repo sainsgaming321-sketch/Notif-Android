@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 1.2.7 — 28 Desember 2026
+
+- Suara pembuka bawaan ciri khas aplikasi: empat nada ceria naik
+  diputar sebelum isi chat dibacakan, menggantikan bunyi bel polos.
+  Berkas suara pilihan sendiri tetap bisa dipakai dan menggantikannya.
+
 ## 1.2.6 — 28 Desember 2026
 
 - Suara pembuka pilihan sendiri: pilih berkas audio dari HP (misalnya
