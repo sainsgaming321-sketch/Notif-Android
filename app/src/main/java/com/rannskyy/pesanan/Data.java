@@ -21,6 +21,24 @@ class Data {
         return c.getSharedPreferences("data", Context.MODE_PRIVATE);
     }
 
+    /**
+     * Kata kunci bawaan untuk jualan makanan: pelanggan jarang menulis
+     * "pesan", biasanya "mau", "ada", atau langsung nama menunya.
+     */
+    static final String KATA_BAWAAN =
+            "mau,pesan,order,beli,ada,bun,ayam,penyet,tahu,tempe,ikan,"
+            + "nasi,uduk,berapa,harga,antar,kirim,ambil,sambal";
+
+    /** Kata kunci tersimpan; bawaan lama "pesan,order" diganti yang baru. */
+    static String kataKunci(Context c) {
+        String kata = prefs(c).getString("kata", KATA_BAWAAN);
+        if ("pesan,order".equals(kata)) {
+            prefs(c).edit().putString("kata", KATA_BAWAAN).apply();
+            return KATA_BAWAAN;
+        }
+        return kata == null ? "" : kata;
+    }
+
     static JSONArray daftar(Context c) {
         try {
             return new JSONArray(prefs(c).getString("daftar", "[]"));

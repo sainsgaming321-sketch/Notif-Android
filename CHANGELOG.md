@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 1.2.2 — 28 Desember 2026
+
+- Kata kunci bawaan diperluas untuk jualan makanan: pelanggan tidak
+  harus menulis "pesan". Chat seperti "bun saya mau nasi uduk ada"
+  sekarang terbaca, karena kata kunci bawaannya mencakup mau, beli,
+  ada, bun, ayam, penyet, tahu, tempe, ikan, nasi, uduk, berapa,
+  harga, antar, kirim, ambil, dan sambal. Pengaturan lama yang masih
+  "pesan,order" otomatis diganti; kata kunci yang sudah diubah sendiri
+  tidak disentuh. Kosongkan kata kunci untuk membaca semua chat pribadi.
+
 ## 1.2.1 — 28 Desember 2026
 
 - Perbaikan: notifikasi sistem WhatsApp Business seperti "Memeriksa
