@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 1.3.0 — 29 Desember 2026
+
+- Sambung ulang layanan pembaca kini otomatis tanpa saklar manual:
+  aplikasi mematikan-nyalakan komponen layanannya sendiri dari dalam
+  dan mengulang percobaan tiap 5 detik selama statusnya belum
+  tersambung, jadi setelah update tidak perlu lagi membuka pengaturan
+  izin notifikasi.
+
 ## 1.2.9 — 29 Desember 2026
 
 - Bekerja sama dengan WhatsApp Business: suara pembuka menunggu suara

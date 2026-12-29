@@ -44,8 +44,22 @@ public class PesananService extends NotificationListenerService {
      */
     static void sambungkanUlang(android.content.Context c) {
         try {
-            requestRebind(new android.content.ComponentName(
-                    c, PesananService.class));
+            android.content.ComponentName komponen =
+                    new android.content.ComponentName(c, PesananService.class);
+            // Matikan-nyalakan komponen layanan dari dalam aplikasi:
+            // ini memaksa Android menyambungkan ulang pembaca
+            // notifikasi, sama seperti mematikan-nyalakan saklarnya
+            // manual di pengaturan (yang repot kalau harus tiap update).
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            pm.setComponentEnabledSetting(komponen,
+                    android.content.pm.PackageManager
+                            .COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+            pm.setComponentEnabledSetting(komponen,
+                    android.content.pm.PackageManager
+                            .COMPONENT_ENABLED_STATE_ENABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+            requestRebind(komponen);
         } catch (Exception ignored) {
         }
     }

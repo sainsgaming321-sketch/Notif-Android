@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.9", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.0", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -321,15 +321,31 @@ public class MainActivity extends Activity {
         beriMarginAtas(coba, 10);
     }
 
+    private final android.os.Handler handlerSambung =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable cobaSambung = new Runnable() {
+        @Override
+        public void run() {
+            if (izinNotifikasiAktif() && !PesananService.terhubung) {
+                PesananService.sambungkanUlang(MainActivity.this);
+                tampilkan();
+                handlerSambung.postDelayed(this, 5000L);
+            }
+        }
+    };
+
     @Override
     protected void onResume() {
         super.onResume();
         PesananService.segarkan = this::tampilkan;
         tampilkan();
+        handlerSambung.removeCallbacks(cobaSambung);
+        handlerSambung.postDelayed(cobaSambung, 3000L);
     }
 
     @Override
     protected void onPause() {
+        handlerSambung.removeCallbacks(cobaSambung);
         PesananService.segarkan = null;
         super.onPause();
     }
