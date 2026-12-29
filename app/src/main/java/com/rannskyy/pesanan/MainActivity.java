@@ -211,6 +211,32 @@ public class MainActivity extends Activity {
                     }
                 });
         beriMarginAtas(popUp, 10);
+
+        Button mulaiOtomatis = tombol(kartu,
+                "Mulai otomatis (Xiaomi/Poco)",
+                Color.parseColor("#FFF3E0"), ORANYE_GELAP, () -> {
+                    // Layar Mulai otomatis khas Xiaomi/Poco: tanpa ini
+                    // HP melarang aplikasi menyala sendiri setelah
+                    // ditutup, restart, atau diperbarui.
+                    try {
+                        Intent i = new Intent();
+                        i.setComponent(new android.content.ComponentName(
+                                "com.miui.securitycenter",
+                                "com.miui.permcenter.autostart"
+                                        + ".AutoStartManagementActivity"));
+                        startActivity(i);
+                        pesanSingkat("Nyalakan saklar Notif Pesanan "
+                                + "di daftar ini");
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                });
+        beriMarginAtas(mulaiOtomatis, 10);
     }
 
     private void buatKartuPengaturan(LinearLayout induk) {
