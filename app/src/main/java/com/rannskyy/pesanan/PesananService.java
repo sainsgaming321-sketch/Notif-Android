@@ -76,6 +76,18 @@ public class PesananService extends NotificationListenerService {
     private final Runnable ulang = new Runnable() {
         @Override
         public void run() {
+            // Suara pembuka pertama masih bunyi (jeda 5 detik + durasi
+            // sekitar 6 detik melewati jadwal ulang 10 detik): tunggu
+            // sebentar, jangan bunyikan pembuka kedua.
+            if (pembuka != null) {
+                try {
+                    if (pembuka.isPlaying()) {
+                        handler.postDelayed(this, 3000L);
+                        return;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
             if (siap && suara != null && !suara.isSpeaking() && adaMenunggu()) {
                 bunyikanPembuka(bacakan);
             }
