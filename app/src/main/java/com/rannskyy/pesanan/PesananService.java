@@ -253,48 +253,10 @@ public class PesananService extends NotificationListenerService {
                         : AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
-        int nada = p.getInt("nada", 100);
-        // Nada bawaan diturunkan sedikit supaya tidak terdengar cempreng.
-        suara.setPitch((nada == 100 ? 88 : nada) / 100f);
+        suara.setPitch(p.getInt("nada", 100) / 100f);
         suara.setSpeechRate(p.getInt("kecepatan", 100) / 100f);
 
         String nama = p.getString("suara_nama", "");
-        if ((nama == null || nama.isEmpty())
-                && !"terbaik".equals(namaSuaraTerpasang)) {
-            // Bawaan HP sering memakai suara kualitas rendah. Pilih
-            // suara Bahasa Indonesia kualitas tertinggi yang terpasang.
-            try {
-                Voice terbaik = null;
-                if (suara.getVoices() != null) {
-                    for (Voice v : suara.getVoices()) {
-                        if (v.getLocale() == null
-                                || !"id".equals(v.getLocale().getLanguage())) {
-                            continue;
-                        }
-                        // Utamakan suara laki-laki bila mesin suara
-                        // menandainya, baru kualitas tertinggi.
-                        boolean pria = v.getFeatures() != null
-                                && v.getFeatures().contains("male")
-                                && !v.getFeatures().contains("female");
-                        boolean priaTerbaik = terbaik != null
-                                && terbaik.getFeatures() != null
-                                && terbaik.getFeatures().contains("male")
-                                && !terbaik.getFeatures().contains("female");
-                        if (terbaik == null
-                                || (pria && !priaTerbaik)
-                                || (pria == priaTerbaik
-                                && v.getQuality() > terbaik.getQuality())) {
-                            terbaik = v;
-                        }
-                    }
-                }
-                if (terbaik != null
-                        && suara.setVoice(terbaik) == TextToSpeech.SUCCESS) {
-                    namaSuaraTerpasang = "terbaik";
-                }
-            } catch (Exception ignored) {
-            }
-        }
         if (nama != null && !nama.isEmpty() && !nama.equals(namaSuaraTerpasang)) {
             try {
                 if (suara.getVoices() != null) {
