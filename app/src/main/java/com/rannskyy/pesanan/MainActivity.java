@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.0", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.1", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -339,6 +339,7 @@ public class MainActivity extends Activity {
         super.onResume();
         PesananService.segarkan = this::tampilkan;
         tampilkan();
+        JagaService.mulai(this);
         handlerSambung.removeCallbacks(cobaSambung);
         handlerSambung.postDelayed(cobaSambung, 3000L);
     }
