@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## 1.3.3 — 29 Desember 2026
+
+- Suara pembuka tidak bunyi dua kali lagi: pengulangan menunggu suara
+  pembuka pertama selesai sebelum menjadwalkan berikutnya.
+
 ## 1.3.2 — 29 Desember 2026
 
 - Pemindaian notifikasi aktif tiap 3 detik: pesanan tetap terbaca
