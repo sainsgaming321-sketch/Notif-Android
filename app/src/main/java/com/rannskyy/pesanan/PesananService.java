@@ -307,7 +307,7 @@ public class PesananService extends NotificationListenerService {
             // Tunggu suara notifikasi bawaan WhatsApp selesai dulu
             // supaya tidak bentrok/tumpang tindih dengan suara kita.
             handler.postDelayed(
-                    () -> bunyikanPembuka(() -> ucapkan(dari, teks)), 1500L);
+                    () -> bunyikanPembuka(() -> ucapkan(dari, teks)), 5000L);
         }
         jadwalkan();
         if (segarkan != null) segarkan.run();

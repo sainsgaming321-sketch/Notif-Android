@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.0", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.1", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -211,6 +211,32 @@ public class MainActivity extends Activity {
                     }
                 });
         beriMarginAtas(popUp, 10);
+
+        Button mulaiOtomatis = tombol(kartu,
+                "Mulai otomatis (Xiaomi/Poco)",
+                Color.parseColor("#FFF3E0"), ORANYE_GELAP, () -> {
+                    // Layar Mulai otomatis khas Xiaomi/Poco: tanpa ini
+                    // HP melarang aplikasi menyala sendiri setelah
+                    // ditutup, restart, atau diperbarui.
+                    try {
+                        Intent i = new Intent();
+                        i.setComponent(new android.content.ComponentName(
+                                "com.miui.securitycenter",
+                                "com.miui.permcenter.autostart"
+                                        + ".AutoStartManagementActivity"));
+                        startActivity(i);
+                        pesanSingkat("Nyalakan saklar Notif Pesanan "
+                                + "di daftar ini");
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                });
+        beriMarginAtas(mulaiOtomatis, 10);
     }
 
     private void buatKartuPengaturan(LinearLayout induk) {
@@ -339,6 +365,7 @@ public class MainActivity extends Activity {
         super.onResume();
         PesananService.segarkan = this::tampilkan;
         tampilkan();
+        JagaService.mulai(this);
         handlerSambung.removeCallbacks(cobaSambung);
         handlerSambung.postDelayed(cobaSambung, 3000L);
     }
