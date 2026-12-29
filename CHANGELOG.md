@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 1.3.4 — 29 Desember 2026
+
+- Suara bacaan lebih bagus: otomatis memakai suara Bahasa Indonesia
+  kualitas tertinggi yang terpasang di HP, dan singkatan chat
+  dirapikan sebelum dibacakan.
+
 ## 1.3.3 — 29 Desember 2026
 
 - Suara pembuka tidak bunyi dua kali lagi: pengulangan menunggu suara

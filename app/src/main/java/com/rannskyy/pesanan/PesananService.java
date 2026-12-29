@@ -257,6 +257,29 @@ public class PesananService extends NotificationListenerService {
         suara.setSpeechRate(p.getInt("kecepatan", 100) / 100f);
 
         String nama = p.getString("suara_nama", "");
+        if ((nama == null || nama.isEmpty())
+                && !"terbaik".equals(namaSuaraTerpasang)) {
+            // Bawaan HP sering memakai suara kualitas rendah. Pilih
+            // suara Bahasa Indonesia kualitas tertinggi yang terpasang.
+            try {
+                Voice terbaik = null;
+                if (suara.getVoices() != null) {
+                    for (Voice v : suara.getVoices()) {
+                        if (v.getLocale() != null
+                                && "id".equals(v.getLocale().getLanguage())
+                                && (terbaik == null
+                                || v.getQuality() > terbaik.getQuality())) {
+                            terbaik = v;
+                        }
+                    }
+                }
+                if (terbaik != null
+                        && suara.setVoice(terbaik) == TextToSpeech.SUCCESS) {
+                    namaSuaraTerpasang = "terbaik";
+                }
+            } catch (Exception ignored) {
+            }
+        }
         if (nama != null && !nama.isEmpty() && !nama.equals(namaSuaraTerpasang)) {
             try {
                 if (suara.getVoices() != null) {
@@ -280,9 +303,21 @@ public class PesananService extends NotificationListenerService {
         terapkanPengaturanSuara();
         Bundle params = new Bundle();
         params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
-        suara.speak("Pesanan baru dari " + dari + ". " + teks,
+        suara.speak("Pesanan baru dari " + dari + ". " + rapikan(teks),
                 TextToSpeech.QUEUE_ADD, params,
                 "pesanan-" + System.nanoTime());
+    }
+
+    /** Rapikan singkatan chat supaya dibaca lebih alami. */
+    private String rapikan(String teks) {
+        if (teks == null) return "";
+        return teks.replaceAll("(?i)\\bbun\\b", "Bunda")
+                .replaceAll("(?i)\\bkak\\b", "Kakak")
+                .replaceAll("(?i)\\bga\\b", "tidak")
+                .replaceAll("(?i)\\bgak\\b", "tidak")
+                .replaceAll("(?i)\\bnggak\\b", "tidak")
+                .replaceAll("(?i)\\bbrp\\b", "berapa")
+                .replaceAll("(?i)\\bpcs\\b", "buah");
     }
 
     private boolean adaMenunggu() {
