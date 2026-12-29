@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.8", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.2.9", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 
@@ -304,7 +304,14 @@ public class MainActivity extends Activity {
         Button coba = tombol(kartu, "Coba pesanan", Color.parseColor("#FFF3E0"),
                 ORANYE_GELAP, () -> {
                     if (PesananService.aktif == null) {
-                        pesanSingkat("Aktifkan izin notifikasi dulu");
+                        if (izinNotifikasiAktif()) {
+                            PesananService.sambungkanUlang(this);
+                            pesanSingkat("Layanan belum tersambung, "
+                                    + "menyambungkan ulang — coba lagi "
+                                    + "beberapa detik");
+                        } else {
+                            pesanSingkat("Aktifkan izin notifikasi dulu");
+                        }
                     } else {
                         long sekarang = System.currentTimeMillis();
                         PesananService.aktif.masuk("coba" + sekarang, "Uji coba",
@@ -329,11 +336,18 @@ public class MainActivity extends Activity {
 
     private void tampilkan() {
         boolean izinAktif = izinNotifikasiAktif();
-        status.setText(izinAktif
+        boolean siap = izinAktif && PesananService.terhubung;
+        if (izinAktif && !PesananService.terhubung) {
+            // Izin nyala tapi layanan belum tersambung: sambungkan ulang.
+            PesananService.sambungkanUlang(this);
+        }
+        status.setText(siap
                 ? "●  Aktif — siap membaca pesanan"
-                : "●  Izin notifikasi belum aktif");
-        status.setBackground(latarBulat(izinAktif ? PUTIH : ORANYE, 999));
-        status.setTextColor(izinAktif ? HIJAU_GELAP : Color.parseColor("#3A2A00"));
+                : izinAktif
+                        ? "●  Izin nyala, layanan menyambungkan ulang…"
+                        : "●  Izin notifikasi belum aktif");
+        status.setBackground(latarBulat(siap ? PUTIH : ORANYE, 999));
+        status.setTextColor(siap ? HIJAU_GELAP : Color.parseColor("#3A2A00"));
 
         daftar.removeAllViews();
         JSONArray a = Data.daftar(this);

@@ -31,6 +31,24 @@ public class PesananService extends NotificationListenerService {
 
     /** Layanan yang sedang jalan, dipakai layar utama untuk tombol tes/terima. */
     static PesananService aktif;
+    /** Benar hanya saat layanan benar-benar tersambung ke Android. */
+    static boolean terhubung;
+    /** Penghentian tertunda per kunci notifikasi WhatsApp. */
+    private final java.util.Map<String, Runnable> hentiTertunda =
+            new java.util.HashMap<>();
+
+    /**
+     * Minta Android menyambungkan ulang layanan pembaca. Dipakai saat
+     * izinnya nyala tapi layanannya belum tersambung (sering terjadi
+     * setelah update aplikasi atau di HP Xiaomi/Poco).
+     */
+    static void sambungkanUlang(android.content.Context c) {
+        try {
+            requestRebind(new android.content.ComponentName(
+                    c, PesananService.class));
+        } catch (Exception ignored) {
+        }
+    }
     /** Dipanggil saat daftar pesanan berubah, supaya layar ikut segar. */
     static Runnable segarkan;
 
@@ -91,6 +109,8 @@ public class PesananService extends NotificationListenerService {
     public void onListenerConnected() {
         super.onListenerConnected();
         aktif = this;
+        terhubung = true;
+        if (segarkan != null) segarkan.run();
         // Tampilkan lagi pop-up pesanan yang masih menunggu, misalnya
         // setelah HP atau layanan notifikasi baru menyala lagi.
         JSONArray a = Data.daftar(this);
@@ -106,12 +126,16 @@ public class PesananService extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         if (aktif == this) aktif = null;
+        terhubung = false;
         super.onListenerDisconnected();
+        // Minta disambungkan lagi supaya tidak mati diam-diam.
+        sambungkanUlang(this);
     }
 
     @Override
     public void onDestroy() {
         if (aktif == this) aktif = null;
+        terhubung = false;
         handler.removeCallbacks(ulang);
         handler.removeCallbacks(bacakan);
         if (kunci != null && kunci.isHeld()) kunci.release();
@@ -266,7 +290,10 @@ public class PesananService extends NotificationListenerService {
         if (!Data.tambah(this, id, dari, teks, waktu, kunciNotif)) return;
         NotifikasiPesanan.tampilkan(this, id, dari, teks);
         if (siap && suara != null && !suara.isSpeaking()) {
-            bunyikanPembuka(() -> ucapkan(dari, teks));
+            // Tunggu suara notifikasi bawaan WhatsApp selesai dulu
+            // supaya tidak bentrok/tumpang tindih dengan suara kita.
+            handler.postDelayed(
+                    () -> bunyikanPembuka(() -> ucapkan(dari, teks)), 1500L);
         }
         jadwalkan();
         if (segarkan != null) segarkan.run();
@@ -292,6 +319,10 @@ public class PesananService extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (!PAKET_WHATSAPP_BUSINESS.equals(sbn.getPackageName())) return;
+        // Notifikasi yang sama muncul lagi (misalnya setelah pesan
+        // otomatis WhatsApp Business): batalkan penghentian tertunda.
+        Runnable tertunda = hentiTertunda.remove(sbn.getKey());
+        if (tertunda != null) handler.removeCallbacks(tertunda);
         Notification n = sbn.getNotification();
         if (n == null) return;
         // Ringkasan grup ("3 pesan baru") dan panggilan bukan pesanan.
@@ -348,24 +379,35 @@ public class PesananService extends NotificationListenerService {
      * Notifikasi WhatsApp Business hilang, misalnya chatnya dibuka atau
      * notifikasinya digeser: pesanan dari notifikasi itu dianggap sudah
      * dilihat, jadi pengulangan suara berhenti dan tidak diulang lagi.
-     * Pesanan lain yang notifikasinya masih ada tetap diulang.
+     * Penghentiannya ditunda 15 detik dan dibatalkan kalau notifikasi
+     * yang sama muncul lagi, supaya pesan otomatis WhatsApp Business
+     * yang membuat notifikasi hilang-muncul tidak mematikan suara
+     * pesanan yang belum dilihat.
      */
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
         if (!PAKET_WHATSAPP_BUSINESS.equals(sbn.getPackageName())) return;
-        java.util.List<String> ids = Data.terimaKunci(this, sbn.getKey());
-        if (ids.isEmpty()) return;
-        for (String id : ids) NotifikasiPesanan.batalkan(this, id);
-        hentikanPembuka();
-        if (suara != null) suara.stop();
-        handler.removeCallbacks(ulang);
-        handler.removeCallbacks(bacakan);
-        if (adaMenunggu()) {
-            handler.postDelayed(ulang, 1000L);
-        } else {
-            jadwalkan();
-        }
-        if (segarkan != null) segarkan.run();
+        String kunci = sbn.getKey();
+        Runnable lama = hentiTertunda.remove(kunci);
+        if (lama != null) handler.removeCallbacks(lama);
+        Runnable henti = () -> {
+            hentiTertunda.remove(kunci);
+            java.util.List<String> ids = Data.terimaKunci(this, kunci);
+            if (ids.isEmpty()) return;
+            for (String id : ids) NotifikasiPesanan.batalkan(this, id);
+            hentikanPembuka();
+            if (suara != null) suara.stop();
+            handler.removeCallbacks(ulang);
+            handler.removeCallbacks(bacakan);
+            if (adaMenunggu()) {
+                handler.postDelayed(ulang, 1000L);
+            } else {
+                jadwalkan();
+            }
+            if (segarkan != null) segarkan.run();
+        };
+        hentiTertunda.put(kunci, henti);
+        handler.postDelayed(henti, 15000L);
     }
 
     /** Nama pengirim dari notifikasi gaya percakapan, kalau ada. */
