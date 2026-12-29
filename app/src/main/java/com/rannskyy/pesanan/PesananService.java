@@ -31,6 +31,21 @@ public class PesananService extends NotificationListenerService {
 
     /** Layanan yang sedang jalan, dipakai layar utama untuk tombol tes/terima. */
     static PesananService aktif;
+    /** Benar hanya saat layanan benar-benar tersambung ke Android. */
+    static boolean terhubung;
+
+    /**
+     * Minta Android menyambungkan ulang layanan pembaca. Dipakai saat
+     * izinnya nyala tapi layanannya belum tersambung (sering terjadi
+     * setelah update aplikasi atau di HP Xiaomi/Poco).
+     */
+    static void sambungkanUlang(android.content.Context c) {
+        try {
+            requestRebind(new android.content.ComponentName(
+                    c, PesananService.class));
+        } catch (Exception ignored) {
+        }
+    }
     /** Dipanggil saat daftar pesanan berubah, supaya layar ikut segar. */
     static Runnable segarkan;
 
@@ -91,6 +106,8 @@ public class PesananService extends NotificationListenerService {
     public void onListenerConnected() {
         super.onListenerConnected();
         aktif = this;
+        terhubung = true;
+        if (segarkan != null) segarkan.run();
         // Tampilkan lagi pop-up pesanan yang masih menunggu, misalnya
         // setelah HP atau layanan notifikasi baru menyala lagi.
         JSONArray a = Data.daftar(this);
@@ -106,12 +123,16 @@ public class PesananService extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         if (aktif == this) aktif = null;
+        terhubung = false;
         super.onListenerDisconnected();
+        // Minta disambungkan lagi supaya tidak mati diam-diam.
+        sambungkanUlang(this);
     }
 
     @Override
     public void onDestroy() {
         if (aktif == this) aktif = null;
+        terhubung = false;
         handler.removeCallbacks(ulang);
         handler.removeCallbacks(bacakan);
         if (kunci != null && kunci.isHeld()) kunci.release();

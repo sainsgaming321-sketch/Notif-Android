@@ -1,5 +1,13 @@
 # Catatan perubahan
 
+## 1.2.9 — 29 Desember 2026
+
+- Perbaikan layanan pembaca tidak tersambung walau izin notifikasi
+  nyala (status terlihat aktif tapi pesanan tidak terbaca dan tombol
+  Coba pesanan menolak): aplikasi kini meminta Android menyambungkan
+  ulang layanan saat dibuka dan saat layanan terputus, dan status di
+  atas hanya bilang aktif kalau layanan benar-benar tersambung.
+
 ## 1.2.8 — 29 Desember 2026
 
 - Suara pembuka ciri khas aplikasi kini bawaan langsung dari aplikasi,
