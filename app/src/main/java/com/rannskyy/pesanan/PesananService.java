@@ -124,6 +124,8 @@ public class PesananService extends NotificationListenerService {
         super.onListenerConnected();
         aktif = this;
         terhubung = true;
+        handler.removeCallbacks(pindai);
+        handler.postDelayed(pindai, 2000L);
         if (segarkan != null) segarkan.run();
         // Tampilkan lagi pop-up pesanan yang masih menunggu, misalnya
         // setelah HP atau layanan notifikasi baru menyala lagi.
@@ -141,6 +143,7 @@ public class PesananService extends NotificationListenerService {
     public void onListenerDisconnected() {
         if (aktif == this) aktif = null;
         terhubung = false;
+        handler.removeCallbacks(pindai);
         super.onListenerDisconnected();
         // Minta disambungkan lagi supaya tidak mati diam-diam.
         sambungkanUlang(this);
@@ -330,8 +333,29 @@ public class PesananService extends NotificationListenerService {
         if (segarkan != null) segarkan.run();
     }
 
+    /** Pindai notifikasi yang sedang aktif, untuk pesan yang masuk
+     *  saat WhatsApp Business terbuka di daftar chat sehingga
+     *  pemberitahuan barunya tidak sempat terkirim ke pendengar. */
+    private final Runnable pindai = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                StatusBarNotification[] aktifNotif = getActiveNotifications();
+                if (aktifNotif != null) {
+                    for (StatusBarNotification sbn : aktifNotif) proses(sbn);
+                }
+            } catch (Exception ignored) {
+            }
+            handler.postDelayed(this, 3000L);
+        }
+    };
+
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        proses(sbn);
+    }
+
+    private void proses(StatusBarNotification sbn) {
         if (!PAKET_WHATSAPP_BUSINESS.equals(sbn.getPackageName())) return;
         // Notifikasi yang sama muncul lagi (misalnya setelah pesan
         // otomatis WhatsApp Business): batalkan penghentian tertunda.

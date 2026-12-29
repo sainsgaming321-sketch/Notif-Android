@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 1.3.2 — 29 Desember 2026
+
+- Pemindaian notifikasi aktif tiap 3 detik: pesanan tetap terbaca
+  walaupun WhatsApp Business sedang terbuka di daftar chat dan belum
+  masuk ke chat pelanggan. Pesanan yang sama tidak dicatat dua kali.
+
 ## 1.3.1 — 29 Desember 2026
 
 - Jeda suara pembuka diperpanjang jadi 5 detik karena suara notifikasi
