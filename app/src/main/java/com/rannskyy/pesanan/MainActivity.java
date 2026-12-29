@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 });
         beriMarginAtas(tombolHapusRiwayat, 14);
 
-        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.4", 13, TEKS_REDUP, false);
+        TextView kaki = teks(isi, "Developer: Rannskyy  •  Versi 1.3.5", 13, TEKS_REDUP, false);
         kaki.setGravity(Gravity.CENTER);
         beriMarginAtas(kaki, 22);
 

@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## 1.3.5 — 29 Desember 2026
+
+- Suara bacaan dikembalikan ke suara bawaan HP seperti sebelumnya
+  (suara laki-laki), tidak lagi diganti otomatis.
+
 ## 1.3.4 — 29 Desember 2026
 
 - Suara bacaan lebih bagus: otomatis memakai suara Bahasa Indonesia
