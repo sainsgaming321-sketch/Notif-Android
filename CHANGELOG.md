@@ -2,6 +2,8 @@
 
 ## 1.3.1 — 29 Desember 2026
 
+- Jeda suara pembuka diperpanjang jadi 5 detik karena suara notifikasi
+  bawaan HP pemilik lama, supaya tidak menumpuk.
 - Layanan latar depan penjaga: aplikasi tetap hidup walaupun ditutup
   dari layar, dengan notifikasi kecil "Notif Pesanan aktif", dan
   menyala lagi sendiri setelah HP restart atau aplikasi diperbarui.
